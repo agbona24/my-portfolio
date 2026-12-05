@@ -60,7 +60,7 @@ export default function FloatingActions() {
   ];
 
   // Keep the sales landing pages clean — no floating portfolio widgets there.
-  const salesPages = ["/online-sales-machine", "/ai-website-agency"];
+  const salesPages = ["/online-sales-machine", "/ai-website-agency", "/crm"];
   if (salesPages.some((p) => pathname?.startsWith(p))) {
     return null;
   }

@@ -11,7 +11,14 @@ export type BlogCategory =
   | "service"
   | "cost-pricing"
   | "comparison"
-  | "how-to";
+  | "how-to"
+  // Added for posts published by the AI Visibility Engine (/crm)
+  | "ai-agents"
+  | "software-engineering"
+  | "seo-geo"
+  | "business-automation"
+  | "entrepreneurship"
+  | "insights";
 
 export interface BlogSection {
   heading: string;

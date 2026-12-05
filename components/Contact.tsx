@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef, useState } from "react";
 import { siteConfig } from "@/config/site";
+import { reportLead } from "@/components/crm/LandingTracker";
 
 export default function Contact() {
   const ref = useRef(null);
@@ -41,6 +42,7 @@ export default function Contact() {
       const data = await response.json();
 
       if (data.success) {
+        reportLead({ name: formData.name, email: formData.email, message: `${formData.subject}\n\n${formData.message}` });
         setStatus("success");
         setFormData({ name: "", email: "", subject: "", message: "" });
         setTimeout(() => setStatus("idle"), 5000);

@@ -2,9 +2,9 @@
 User-agent: *
 Allow: /
 
-# Disallow specific paths (if any)
-# Disallow: /api/
-# Disallow: /admin/
+# Private command centre and APIs
+Disallow: /crm
+Disallow: /api/
 
 # Host
 Host: https://azeezagbona.com

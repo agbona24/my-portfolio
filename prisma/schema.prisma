@@ -1,0 +1,432 @@
+// AI Visibility Engine — command centre at /crm.
+// MySQL 8+ (uses SELECT … FOR UPDATE SKIP LOCKED for the job queue).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OWNER
+  EDITOR
+  VIEWER
+}
+
+enum AutonomyMode {
+  MANUAL
+  SEMI_AUTONOMOUS
+  FULL_AUTONOMOUS
+}
+
+enum PublishTarget {
+  NONE
+  GITHUB_NEXTJS
+  WORDPRESS
+  CUSTOM_API
+}
+
+enum WebsiteStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+}
+
+enum IntegrationStatus {
+  NOT_CONFIGURED
+  CONNECTED
+  ERROR
+}
+
+enum KnowledgeKind {
+  FACT
+  OPINION
+  APPROVED_CLAIM
+  RESTRICTED
+  WRITING_STYLE
+  REFERENCE
+}
+
+enum TopicStatus {
+  SUGGESTED
+  APPROVED
+  REJECTED
+  USED
+}
+
+enum ArticleStatus {
+  RESEARCHING
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  SCHEDULED
+  PUBLISHING
+  PUBLISHED
+  FAILED
+  REJECTED
+}
+
+enum JobStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+enum RunStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+  SKIPPED
+}
+
+enum IssueStatus {
+  OPEN
+  FIXED
+  IGNORED
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         Role      @default(VIEWER)
+  createdAt    DateTime  @default(now())
+  lastLoginAt  DateTime?
+  auditLogs    AuditLog[]
+}
+
+model Website {
+  id                    String        @id @default(cuid())
+  name                  String
+  domain                String        @unique
+  category              String
+  audience              String        @db.Text
+  targetCountries       Json // string[] ISO-ish names, e.g. ["Nigeria","United Kingdom"]
+  primaryKeywords       Json // string[]
+  secondaryKeywords     Json // string[]
+  contentCategories     Json // string[]
+  brandVoice            String        @db.Text
+  authorName            String
+  authorBio             String        @db.Text
+  ctaLabel              String?
+  ctaUrl                String?
+  autonomyMode          AutonomyMode  @default(MANUAL)
+  autoPublishCategories Json // string[] — used by SEMI_AUTONOMOUS
+  articlesPerDay        Int           @default(0)
+  publishTarget         PublishTarget @default(NONE)
+  publishConfig         Json // non-secret: repo, branch, base URL, etc.
+  status                WebsiteStatus @default(DRAFT)
+  domainVerified        Boolean       @default(false)
+  gscProperty           String? // e.g. "sc-domain:azeezagbona.com"
+  ga4PropertyId         String?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  integrations Integration[]
+  topics       Topic[]
+  articles     Article[]
+  agentRuns    AgentRun[]
+  agentLogs    AgentLog[]
+  auditIssues  AuditIssue[]
+  analytics    AnalyticsDaily[]
+  rankings     KeywordRank[]
+  leads        Lead[]
+}
+
+model Integration {
+  id            String            @id @default(cuid())
+  provider      String // see lib/crm/integrations/registry.ts
+  websiteId     String?
+  website       Website?          @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  credentials   String?           @db.Text // AES-256-GCM encrypted JSON, never sent to the browser
+  config        Json // non-secret settings
+  status        IntegrationStatus @default(NOT_CONFIGURED)
+  lastTestedAt  DateTime?
+  lastSuccessAt DateTime?
+  lastSyncAt    DateTime?
+  lastError     String?           @db.Text
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([provider, websiteId])
+}
+
+model KnowledgeEntry {
+  id         String        @id @default(cuid())
+  section    String // profile | skills | projects | products | case_studies | technologies | industry | writing_style | opinions | approved_claims | restricted | references
+  title      String
+  body       String        @db.Text
+  kind       KnowledgeKind @default(FACT)
+  verified   Boolean       @default(false)
+  tags       Json // string[]
+  sourceFile String?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@index([section])
+}
+
+model Topic {
+  id                String      @id @default(cuid())
+  websiteId         String
+  website           Website     @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  title             String
+  primaryKeyword    String
+  secondaryKeywords Json
+  intent            String // informational | commercial | transactional | navigational
+  format            String // guide | how-to | comparison | opinion | case-study | listicle | tutorial
+  cluster           String?
+  category          String?
+  demandEstimate    Int? // monthly searches, null when unknown
+  demandSource      String // provider name, or "llm_estimate"
+  difficulty        Int? // 0-100, null when no provider
+  relevanceScore    Int
+  businessScore     Int
+  competitionScore  Int // higher = easier to win
+  opportunityScore  Int
+  priority          String // high | medium | low
+  rationale         String      @db.Text
+  sources           Json // {url,title}[]
+  status            TopicStatus @default(SUGGESTED)
+  createdAt         DateTime    @default(now())
+  articles          Article[]
+
+  @@index([websiteId, status, opportunityScore])
+}
+
+model Article {
+  id              String        @id @default(cuid())
+  websiteId       String
+  website         Website       @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  topicId         String?
+  topic           Topic?        @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  title           String
+  slug            String
+  seoTitle        String?
+  metaDescription String?       @db.Text
+  excerpt         String?       @db.Text
+  category        String?
+  targetKeyword   String?
+  intent          String?
+  cluster         String?
+  content         String?       @db.LongText // markdown: "## Heading" sections, "- " bullets
+  faqs            Json? // {question,answer}[]
+  claims          Json? // {claim,support,sourceUrl?}[]
+  schemaJson      Json?
+  internalLinks   Json? // {anchor,url}[]
+  researchNotes   String?       @db.LongText
+  seoScore        Int?
+  qualityScore    Int?
+  gateReport      Json?
+  status          ArticleStatus @default(RESEARCHING)
+  wordCount       Int           @default(0)
+  author          String?
+  scheduledFor    DateTime?
+  publishedAt     DateTime?
+  publishedUrl    String?
+  externalId      String?
+  idempotencyKey  String        @unique
+  slotKey         String?       @unique // one article per schedule slot
+  lastError       String?       @db.Text
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  revisions    ArticleRevision[]
+  sources      ResearchSource[]
+  distribution DistributionItem[]
+  leads        Lead[]
+
+  @@unique([websiteId, slug])
+  @@index([status])
+}
+
+model ArticleRevision {
+  id        String   @id @default(cuid())
+  articleId String
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  title     String
+  content   String   @db.LongText
+  note      String?
+  createdBy String? // user id or agent name
+  createdAt DateTime @default(now())
+}
+
+model ResearchSource {
+  id          String   @id @default(cuid())
+  articleId   String
+  article     Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  url         String   @db.VarChar(1024)
+  title       String?  @db.VarChar(512)
+  excerpt     String?  @db.Text
+  retrievedAt DateTime @default(now())
+}
+
+model Job {
+  id             String    @id @default(cuid())
+  type           String
+  payload        Json
+  status         JobStatus @default(QUEUED)
+  priority       Int       @default(0)
+  runAt          DateTime  @default(now())
+  attempts       Int       @default(0)
+  maxAttempts    Int       @default(3)
+  lockedAt       DateTime?
+  lockedBy       String?
+  lastError      String?   @db.Text
+  result         Json?
+  idempotencyKey String?   @unique
+  websiteId      String?
+  createdAt      DateTime  @default(now())
+  finishedAt     DateTime?
+
+  @@index([status, runAt, priority])
+}
+
+model AgentRun {
+  id           String    @id @default(cuid())
+  agent        String
+  jobId        String?
+  websiteId    String?
+  website      Website?  @relation(fields: [websiteId], references: [id], onDelete: SetNull)
+  status       RunStatus @default(RUNNING)
+  summary      String?   @db.Text
+  input        Json?
+  output       Json?
+  error        String?   @db.Text
+  inputTokens  Int       @default(0)
+  outputTokens Int       @default(0)
+  startedAt    DateTime  @default(now())
+  finishedAt   DateTime?
+  logs         AgentLog[]
+
+  @@index([agent, startedAt])
+  @@index([startedAt])
+}
+
+model AgentLog {
+  id        String    @id @default(cuid())
+  runId     String?
+  run       AgentRun? @relation(fields: [runId], references: [id], onDelete: Cascade)
+  agent     String
+  level     String    @default("info") // info | warn | error
+  message   String    @db.Text
+  websiteId String?
+  website   Website?  @relation(fields: [websiteId], references: [id], onDelete: SetNull)
+  createdAt DateTime  @default(now())
+
+  @@index([createdAt])
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model AuditIssue {
+  id          String      @id @default(cuid())
+  websiteId   String
+  website     Website     @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  auditRunId  String
+  url         String      @db.VarChar(1024)
+  type        String // missing_title | duplicate_title | broken_link | ... | content_opportunity
+  severity    String // critical | warning | notice
+  detail      String      @db.Text
+  proposedFix String?     @db.Text
+  destructive Boolean     @default(false)
+  status      IssueStatus @default(OPEN)
+  createdAt   DateTime    @default(now())
+
+  @@index([websiteId, status])
+}
+
+model AnalyticsDaily {
+  id          String   @id @default(cuid())
+  websiteId   String
+  website     Website  @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  date        DateTime @db.Date
+  source      String // gsc | ga4 | bing
+  dimension   String // site | page | country | channel
+  key         String   @db.VarChar(1024) // page URL / country / channel, "" for site
+  keyHash     String   @db.Char(40)
+  clicks      Int?
+  impressions Int?
+  ctr         Float?
+  position    Float?
+  sessions    Int?
+  users       Int?
+  conversions Int?
+
+  @@unique([websiteId, date, source, dimension, keyHash])
+  @@index([websiteId, source, date])
+}
+
+model KeywordRank {
+  id          String   @id @default(cuid())
+  websiteId   String
+  website     Website  @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  keyword     String   @db.VarChar(512)
+  keywordHash String   @db.Char(40)
+  country     String   @default("all")
+  date        DateTime @db.Date
+  position    Float?
+  clicks      Int?
+  impressions Int?
+  url         String?  @db.VarChar(1024)
+  source      String // gsc | dataforseo
+
+  @@unique([websiteId, keywordHash, country, date, source])
+  @@index([websiteId, date])
+}
+
+model Lead {
+  id          String   @id @default(cuid())
+  websiteId   String?
+  website     Website? @relation(fields: [websiteId], references: [id], onDelete: SetNull)
+  articleId   String?
+  article     Article? @relation(fields: [articleId], references: [id], onDelete: SetNull)
+  name        String?
+  email       String?
+  type        String   @default("contact") // contact | demo | service | partnership
+  message     String?  @db.Text
+  landingPage String?  @db.VarChar(1024)
+  referrer    String?  @db.VarChar(1024)
+  source      String // organic | ai | social | referral | direct | paid | email
+  utm         Json?
+  createdAt   DateTime @default(now())
+
+  @@index([websiteId, createdAt])
+}
+
+model DistributionItem {
+  id           String    @id @default(cuid())
+  articleId    String
+  article      Article   @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  platform     String
+  content      String    @db.Text
+  status       String    @default("draft") // draft | scheduled | published | failed
+  scheduledFor DateTime?
+  publishedAt  DateTime?
+  externalId   String?
+  error        String?   @db.Text
+  createdAt    DateTime  @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String?
+  detail    Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

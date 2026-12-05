@@ -1,10 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "export", // emit static HTML/CSS/JS into ./out
+  // Static export was removed so /crm (the AI Visibility command centre) and /api/crm can run
+  // server-side. Public pages are still prerendered as static HTML at build time.
   images: {
-    unoptimized: true, // required for static export (no image server)
+    unoptimized: true,
   },
+  serverExternalPackages: ["@prisma/client"],
 };
 
 export default nextConfig;

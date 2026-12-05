@@ -3,6 +3,7 @@ import "./globals.css";
 import { siteConfig } from "@/config/site";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import FloatingActions from "@/components/FloatingActions";
+import LandingTracker from "@/components/crm/LandingTracker";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.seo.url),
@@ -473,6 +474,7 @@ export default function RootLayout({
         <ThemeProvider>
           {children}
           <FloatingActions />
+          <LandingTracker />
         </ThemeProvider>
       </body>
     </html>

@@ -13,6 +13,12 @@ const CATEGORY_LABELS: Record<BlogCategory, string> = {
   "cost-pricing": "Cost & Pricing",
   comparison: "Comparisons",
   "how-to": "How-To Guides",
+  "ai-agents": "AI Agents",
+  "software-engineering": "Software Engineering",
+  "seo-geo": "SEO & GEO",
+  "business-automation": "Business Automation",
+  entrepreneurship: "Entrepreneurship",
+  insights: "Insights",
 };
 
 export default function BlogIndexClient({ posts }: { posts: BlogManifestEntry[] }) {
