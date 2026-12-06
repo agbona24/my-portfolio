@@ -77,6 +77,11 @@ export function slugify(s: string) {
     .trim()
     .replace(/[\s_]+/g, "-")
     .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "")
+    .split("-")
+    .slice(0, 9) // the SEO check allows at most 10 words
+    .join("-")
     .slice(0, 80)
+    .replace(/-[^-]*$/, (tail, off, str) => (str.length >= 80 ? "" : tail)) // never end on a cut-off word
     .replace(/-$/, "");
 }

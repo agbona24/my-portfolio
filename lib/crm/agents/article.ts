@@ -114,8 +114,8 @@ export async function runWrite(ctx: RunContext, p: { articleId: string }) {
   const w = a.website;
   await ctx.log(`Writing “${a.title}”`);
   const out = await structured(ctx, ArticleSchema, {
-    effort: "high",
-    maxTokens: 32000,
+    effort: "medium",
+    maxTokens: 20000,
     system: [
       `You write for ${w.name} as ${w.authorName}. Voice: ${w.brandVoice}`,
       "Write like an experienced practitioner explaining to a smart reader: concrete, specific, opinionated where warranted, no filler.",

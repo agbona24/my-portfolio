@@ -16,13 +16,13 @@ export interface ProviderDef {
 
 export const PROVIDERS: ProviderDef[] = [
   {
-    id: "anthropic",
-    name: "Anthropic (Claude)",
+    id: "openai",
+    name: "OpenAI",
     group: "AI",
     scope: "global",
     description: "Powers research (with live web search), writing and quality review.",
-    fields: [{ key: "apiKey", label: "API key", secret: true, placeholder: "sk-ant-…" }],
-    docsUrl: "https://platform.claude.com/settings/keys",
+    fields: [{ key: "apiKey", label: "API key", secret: true, placeholder: "sk-…" }],
+    docsUrl: "https://platform.openai.com/api-keys",
     available: true,
   },
   {

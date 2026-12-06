@@ -1,4 +1,4 @@
-import Anthropic from "@anthropic-ai/sdk";
+import OpenAI from "openai";
 import { googleAccessToken, GSC_SCOPE } from "./google";
 
 export type Creds = Record<string, string>;
@@ -19,10 +19,11 @@ async function expectOk(res: Response, what: string) {
 
 /** Each test makes one cheap, read-only request. Returns a human message on success. */
 export const TESTS: Record<string, (ctx: TestContext) => Promise<string>> = {
-  async anthropic({ creds }) {
-    const client = new Anthropic({ apiKey: creds.apiKey });
-    const page = await client.models.list({ limit: 1 });
-    return `Connected. ${page.data.length ? `Model access confirmed (${page.data[0].id}).` : ""}`;
+  async openai({ creds }) {
+    const client = new OpenAI({ apiKey: creds.apiKey });
+    const model = process.env.CRM_MODEL || "gpt-5.5";
+    const m = await client.models.retrieve(model);
+    return `Connected. Access to ${m.id} confirmed.`;
   },
   async google_service_account({ creds }) {
     const token = await googleAccessToken(creds.serviceAccountJson, [GSC_SCOPE]);

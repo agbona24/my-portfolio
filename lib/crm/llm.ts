@@ -1,13 +1,11 @@
-import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import OpenAI from "openai";
+import { zodTextFormat } from "openai/helpers/zod";
 import type { z } from "zod";
 import { db } from "./db";
 import { decryptJson } from "./crypto";
 import { getSettings } from "./settings";
 
-export const MODEL = process.env.CRM_MODEL || "claude-opus-5-5";
-// Opt into server-side refusal fallback (routes a declined request to a fallback model).
-const FALLBACK_BETA = "server-side-fallback-2026-07-01" as const;
+export const MODEL = process.env.CRM_MODEL || "gpt-5.5";
 
 export class BudgetExceededError extends Error {}
 export class LlmNotConfiguredError extends Error {}
@@ -16,15 +14,20 @@ export interface UsageSink {
   addUsage(input: number, output: number): void;
 }
 
-let cached: { key: string; client: Anthropic } | null = null;
+let cached: { key: string; client: OpenAI } | null = null;
 
-/** API key from the Integrations page (encrypted), falling back to ANTHROPIC_API_KEY. */
-export async function getClient(): Promise<Anthropic> {
-  const row = await db.integration.findFirst({ where: { provider: "anthropic", websiteId: null } });
-  const creds = row ? decryptJson<{ apiKey?: string }>(row.credentials) : null;
-  const key = creds?.apiKey || process.env.ANTHROPIC_API_KEY;
-  if (!key) throw new LlmNotConfiguredError("Anthropic is not connected. Add an API key under Integrations.");
-  if (cached?.key !== key) cached = { key, client: new Anthropic({ apiKey: key }) };
+/** API key from the Integrations page (encrypted), falling back to OPENAI_API_KEY. */
+export async function getClient(): Promise<OpenAI> {
+  let creds: { apiKey?: string } | null = null;
+  try {
+    const row = await db.integration.findFirst({ where: { provider: "openai", websiteId: null } });
+    creds = row ? decryptJson<{ apiKey?: string }>(row.credentials) : null;
+  } catch {
+    // DB unavailable: fall back to the environment key below.
+  }
+  const key = creds?.apiKey || process.env.OPENAI_API_KEY;
+  if (!key) throw new LlmNotConfiguredError("OpenAI is not connected. Add an API key under Integrations.");
+  if (cached?.key !== key) cached = { key, client: new OpenAI({ apiKey: key, timeout: 270_000, maxRetries: 1 }) };
   return cached.client;
 }
 
@@ -47,32 +50,41 @@ async function assertBudget() {
   }
 }
 
-function checkStop(res: { stop_reason: string | null; stop_details?: unknown }) {
-  if (res.stop_reason === "refusal") throw new Error("The model declined this request (refusal).");
-  if (res.stop_reason === "max_tokens") throw new Error("The model hit max_tokens before finishing.");
+type Effort = "low" | "medium" | "high" | "xhigh";
+
+function checkStatus(res: OpenAI.Responses.Response) {
+  for (const item of res.output) {
+    if (item.type === "message") {
+      for (const c of item.content) if (c.type === "refusal") throw new Error(`The model declined this request: ${c.refusal.slice(0, 200)}`);
+    }
+  }
+  if (res.status === "incomplete") {
+    const why = res.incomplete_details?.reason;
+    throw new Error(why === "max_output_tokens" ? "The model hit max_output_tokens before finishing." : `The model stopped early (${why ?? "incomplete"}).`);
+  }
+  if (res.status === "failed") throw new Error(`OpenAI request failed: ${res.error?.message ?? "unknown error"}`);
 }
 
 /** One structured call: returns data validated against the Zod schema. */
 export async function structured<S extends z.ZodType>(
   sink: UsageSink,
   schema: S,
-  args: { system: string; prompt: string; maxTokens?: number; effort?: "low" | "medium" | "high" | "xhigh" },
+  args: { system: string; prompt: string; maxTokens?: number; effort?: Effort },
 ): Promise<z.infer<S>> {
   await assertBudget();
   const client = await getClient();
-  const res = await client.beta.messages.parse({
+  const res = await client.responses.parse({
     model: MODEL,
-    max_tokens: args.maxTokens ?? 16000,
-    betas: [FALLBACK_BETA],
-    fallbacks: "default",
-    output_config: { effort: args.effort ?? "medium", format: betaZodOutputFormat(schema) },
-    system: args.system,
-    messages: [{ role: "user", content: args.prompt }],
+    instructions: args.system,
+    input: args.prompt,
+    max_output_tokens: args.maxTokens ?? 16000,
+    reasoning: { effort: args.effort ?? "medium" },
+    text: { format: zodTextFormat(schema, "result") },
   });
-  sink.addUsage(res.usage.input_tokens, res.usage.output_tokens);
-  checkStop(res);
-  if (res.parsed_output == null) throw new Error("Model output did not match the expected schema.");
-  return res.parsed_output as z.infer<S>;
+  sink.addUsage(res.usage?.input_tokens ?? 0, res.usage?.output_tokens ?? 0);
+  checkStatus(res);
+  if (res.output_parsed == null) throw new Error("Model output did not match the expected schema.");
+  return res.output_parsed as z.infer<S>;
 }
 
 export interface WebSource {
@@ -82,8 +94,10 @@ export interface WebSource {
 }
 
 /**
- * Research with Anthropic's server-side web search. Returns the model's notes plus
- * every source it actually retrieved, so later steps can only cite real URLs.
+ * Research with OpenAI's built-in web search. Returns the model's notes plus every
+ * source it actually retrieved or cited, so later steps can only cite real URLs.
+ * `citedText` is the passage of the notes the citation supports (OpenAI does not
+ * return the source's own text), so treat it as "cited for", not as a quote.
  */
 export async function webResearch(
   sink: UsageSink,
@@ -91,44 +105,43 @@ export async function webResearch(
 ): Promise<{ notes: string; sources: WebSource[] }> {
   await assertBudget();
   const client = await getClient();
-  const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: "user", content: args.prompt }];
+  const res = await client.responses.create({
+    model: MODEL,
+    instructions: `${args.system}\nUse at most ${args.maxSearches} web searches. Cite sources inline.`,
+    input: args.prompt,
+    max_output_tokens: 32000,
+    reasoning: { effort: "medium" },
+    tools: [{ type: "web_search", search_context_size: "medium" }],
+    include: ["web_search_call.action.sources"],
+  });
+  sink.addUsage(res.usage?.input_tokens ?? 0, res.usage?.output_tokens ?? 0);
+  checkStatus(res);
+
   const sources = new Map<string, WebSource>();
   let notes = "";
-
-  for (let turn = 0; turn < 4; turn++) {
-    const stream = client.beta.messages.stream({
-      model: MODEL,
-      max_tokens: 32000,
-      betas: [FALLBACK_BETA],
-      fallbacks: "default",
-      output_config: { effort: "medium" },
-      system: args.system,
-      tools: [{ type: "web_search_20260318", name: "web_search", max_uses: args.maxSearches }],
-      messages,
-    });
-    const res = await stream.finalMessage();
-    sink.addUsage(res.usage.input_tokens, res.usage.output_tokens);
-    if (res.stop_reason === "refusal") throw new Error("The model declined this research request.");
-
-    for (const block of res.content) {
-      if (block.type === "web_search_tool_result" && Array.isArray(block.content)) {
-        for (const r of block.content) {
-          if (r.type === "web_search_result") sources.set(r.url, { url: r.url, title: r.title });
-        }
-      } else if (block.type === "text") {
-        notes += block.text;
-        for (const c of block.citations ?? []) {
-          if (c.type === "web_search_result_location") {
-            const existing = sources.get(c.url) ?? { url: c.url, title: c.title ?? c.url };
-            existing.citedText = [existing.citedText, c.cited_text].filter(Boolean).join(" … ").slice(0, 1500);
-            sources.set(c.url, existing);
-          }
+  for (const item of res.output) {
+    if (item.type === "web_search_call") {
+      const action = item.action as { sources?: { url: string }[] } | undefined;
+      for (const src of action?.sources ?? []) if (!sources.has(src.url)) sources.set(src.url, { url: src.url, title: src.url });
+    } else if (item.type === "message") {
+      for (const c of item.content) {
+        if (c.type !== "output_text") continue;
+        notes += c.text;
+        for (const a of c.annotations ?? []) {
+          if (a.type !== "url_citation") continue;
+          const span = c.text.slice(a.start_index, a.end_index);
+          const prev = sources.get(a.url);
+          sources.set(a.url, {
+            url: a.url,
+            title: a.title || prev?.title || a.url,
+            citedText: [prev?.citedText, span].filter(Boolean).join(" … ").slice(0, 1500) || undefined,
+          });
         }
       }
     }
-    if (res.stop_reason !== "pause_turn") break;
-    // Long searches can pause the turn; resend to let the server continue.
-    messages.push({ role: "assistant", content: res.content });
   }
-  return { notes: notes.trim(), sources: [...sources.values()] };
+  // Prefer sources the answer actually cites; pages that were only consulted add noise.
+  const all = [...sources.values()];
+  const cited = all.filter((s) => s.citedText);
+  return { notes: notes.trim(), sources: cited.length ? cited : all };
 }

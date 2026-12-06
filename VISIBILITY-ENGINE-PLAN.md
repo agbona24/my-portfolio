@@ -71,7 +71,7 @@ Failing any check → **Pending Approval** with reasons, never auto-published.
 
 | Integration | Needs from you |
 |---|---|
-| LLM (Claude) | Anthropic API key |
+| LLM (OpenAI) | OpenAI API key |
 | Embeddings | Voyage or OpenAI key |
 | Image generation | Provider key (e.g. OpenAI Images / Replicate) |
 | Google Search Console + GA4 | Google Cloud OAuth client (or service account added to each property) |
@@ -111,14 +111,14 @@ Failing any check → **Pending Approval** with reasons, never auto-published.
    `npm run db:migrate` (applies `prisma/migrations`).
 2. **First owner account:** `npm run crm:create-user -- you@example.com "Your Name" OWNER` (asks for the password; minimum 12 characters).
 3. **Secrets (production env too):** `CRM_ENCRYPTION_KEY`, `CRM_SESSION_SECRET`, `CRON_SECRET` (already generated in `.env`; generate fresh ones for production) and the five `DB_*` vars.
-4. **Sign in** at `/crm/login` → **Integrations**: add the Anthropic key (required). Optional: a Google service account (Search Console + GA4), Bing, PageSpeed, DataForSEO.
+4. **Sign in** at `/crm/login` → **Integrations**: add the OpenAI key (required). Optional: a Google service account (Search Console + GA4), Bing, PageSpeed, DataForSEO.
 5. **Websites:** add each site, then use **Verify domain**. For azeezagbona.com: publishing target `GitHub → Next.js`, repo `agbona24/my-portfolio`, branch `main`, plus a GitHub fine-grained token under Integrations (Contents read/write on that repo only).
 6. **Knowledge base:** add a profile, verified facts, approved claims, writing style and restricted terms. The writer may only state first-hand experience that's backed by verified or approved entries.
 7. **Scheduling:** `vercel.json` calls `/api/crm/cron/tick` every 5 minutes. Vercel Pro is needed for sub-daily crons; on the free plan, use an external scheduler (e.g. cron-job.org) hitting `GET /api/crm/cron/tick` with header `Authorization: Bearer $CRON_SECRET`. Alternatively run `npm run crm:worker` on any always-on machine.
 8. **Start:** set the website to Active with N articles/day, choose an operating mode, then press **Start agent** in Agent Control.
 
 ### How a daily article flows
-Strategist tick → `pipeline.slot` (picks the best approved topic, or the best suggestion scoring ≥ 60 outside Manual mode) → `article.research` (Claude web search; sources stored) → `article.write` (structured draft with a claims map) → `article.optimize` (SEO score, internal links, JSON-LD) → `article.gate` (deterministic checks + AI editor review) → **auto-publish** only if every check passes, the site is Active, the domain is verified, a publishing target is set, and the mode allows it. Otherwise → Pending approval. Publishing to GitHub writes the post, manifest and sitemap in **one commit**; the host rebuilds on push.
+Strategist tick → `pipeline.slot` (picks the best approved topic, or the best suggestion scoring ≥ 60 outside Manual mode) → `article.research` (OpenAI web search; sources stored) → `article.write` (structured draft with a claims map) → `article.optimize` (SEO score, internal links, JSON-LD) → `article.gate` (deterministic checks + AI editor review) → **auto-publish** only if every check passes, the site is Active, the domain is verified, a publishing target is set, and the mode allows it. Otherwise → Pending approval. Publishing to GitHub writes the post, manifest and sitemap in **one commit**; the host rebuilds on push.
 
 ### Known limits / next
 - Phase 5 (LinkedIn/Meta/X/newsletter adapters) is not built; their credentials can be saved but not used.

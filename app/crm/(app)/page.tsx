@@ -62,7 +62,7 @@ export default async function CommandCentre({ searchParams }: { searchParams: Pr
       {sites.length === 0 && (
         <Card className="mb-6">
           <div className="text-sm text-slate-600">
-            Start here: <Link className="text-violet-700 underline" href="/crm/integrations">connect Anthropic</Link>, then{" "}
+            Start here: <Link className="text-violet-700 underline" href="/crm/integrations">connect OpenAI</Link>, then{" "}
             <Link className="text-violet-700 underline" href="/crm/websites/new">add your first website</Link> and fill the{" "}
             <Link className="text-violet-700 underline" href="/crm/knowledge">knowledge base</Link>.
           </div>
