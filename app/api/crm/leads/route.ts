@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/crm/db";
+import { MAX_BODY_BYTES, checkStored, clientIp, ipLimited } from "@/lib/crm/lead-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,7 @@ const Lead = z.object({
   landingPage: z.string().max(1024).optional(),
   referrer: z.string().max(1024).optional(),
   utm: z.record(z.string(), z.string().max(200)).optional(),
+  botcheck: z.string().max(200).optional(), // honeypot: people never fill this in
 });
 
 const AI = /chatgpt|openai|perplexity|gemini|bard|copilot|claude|anthropic|you\.com|phind/i;
@@ -62,9 +64,21 @@ export async function OPTIONS(req: Request) {
 export async function POST(req: Request) {
   const { allowed, headers } = cors(req, await domains());
   if (!allowed) return NextResponse.json({ error: "Origin not allowed" }, { status: 403, headers });
-  const parsed = Lead.safeParse(await req.json().catch(() => null));
+  if (ipLimited(clientIp(req))) return NextResponse.json({ error: "Too many requests" }, { status: 429, headers });
+  const raw = await req.text();
+  if (Buffer.byteLength(raw) > MAX_BODY_BYTES) return NextResponse.json({ error: "Too large" }, { status: 413, headers });
+  let body: unknown = null;
+  try {
+    body = JSON.parse(raw);
+  } catch {}
+  const parsed = Lead.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid lead" }, { status: 400, headers });
   const l = parsed.data;
+  // Bots get a normal success reply so they don't adapt.
+  if (l.botcheck) return NextResponse.json({ ok: true }, { headers });
+  const stored = await checkStored(l.email, l.message);
+  if (stored === "duplicate") return NextResponse.json({ ok: true }, { headers });
+  if (stored === "limited") return NextResponse.json({ error: "Too many requests" }, { status: 429, headers });
 
   const website = await db.website.findFirst({ where: { domain: l.domain.replace(/^www\./, "") } });
   let articleId: string | undefined;

@@ -20,7 +20,7 @@ export default function LandingTracker() {
 }
 
 /** Fire-and-forget: report an enquiry to the command centre. Never blocks the form. */
-export function reportLead(data: { name?: string; email?: string; message?: string; type?: string }) {
+export function reportLead(data: { name?: string; email?: string; message?: string; type?: string; botcheck?: string }) {
   try {
     const touch = JSON.parse(sessionStorage.getItem("crm_touch") ?? "{}");
     fetch("/api/crm/leads", {

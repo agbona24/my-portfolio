@@ -22,6 +22,7 @@ export default function Contact() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const botcheck = String(new FormData(e.target as HTMLFormElement).get("botcheck") ?? "");
     setStatus("loading");
     setErrorMessage("");
 
@@ -42,7 +43,7 @@ export default function Contact() {
       const data = await response.json();
 
       if (data.success) {
-        reportLead({ name: formData.name, email: formData.email, message: `${formData.subject}\n\n${formData.message}` });
+        reportLead({ botcheck: botcheck || undefined, name: formData.name, email: formData.email, message: `${formData.subject}\n\n${formData.message}` });
         setStatus("success");
         setFormData({ name: "", email: "", subject: "", message: "" });
         setTimeout(() => setStatus("idle"), 5000);
@@ -89,6 +90,8 @@ export default function Contact() {
           >
 
             <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Honeypot: hidden from people, filled in by form bots. */}
+              <input type="text" name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
               <div className="grid md:grid-cols-2 gap-6">
                 <motion.div
                   initial={{ opacity: 0, x: -20 }}

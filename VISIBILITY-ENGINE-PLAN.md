@@ -125,4 +125,4 @@ Strategist tick → `pipeline.slot` (picks the best approved topic, or the best 
 - Referring domains/backlinks need a provider (Ahrefs/DataForSEO backlinks): shown as "Not connected".
 - Per-country rank tracking beyond Search Console needs DataForSEO SERP.
 - Knowledge retrieval is lexical (fine for hundreds of entries); add embeddings if the KB grows large.
-- `/api/crm/leads` has no rate limiting yet; add one (or a captcha) if spam appears.
+- `/api/crm/leads` has rate limits (5/hour per IP, in memory; 3/hour per email; 60/hour overall), duplicate suppression, a size limit and a honeypot. No captcha; add one if spam still gets through.
