@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/online-sales-machine" },
   title: "How I Discovered the 7-Part Sales System Behind Almost Every Successful Online Business",
   description:
     "The real reason most people never make consistent money online — and the simple 7-part system the successful ones quietly run.",

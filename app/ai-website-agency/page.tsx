@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/ai-website-agency" },
   title: "Build Websites In 60 Minutes, Find Clients In Hours, Get Paid In Days",
   description:
     "Stop watching AI change the world and start getting paid from it. How to build professional websites with AI, find the businesses that need them, and turn it into a real income — even with zero coding.",

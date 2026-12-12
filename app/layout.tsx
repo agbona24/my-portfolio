@@ -123,9 +123,6 @@ export const metadata: Metadata = {
     // yandex: "your-yandex-verification",
     // bing: "your-bing-verification",
   },
-  alternates: {
-    canonical: siteConfig.seo.url,
-  },
   openGraph: {
     title: siteConfig.seo.title,
     description: siteConfig.seo.description,
@@ -190,7 +187,7 @@ export default function RootLayout({
     "jobTitle": siteConfig.title,
     "description": siteConfig.bio,
     "email": siteConfig.email,
-    "telephone": `+234${siteConfig.phone}`,
+    "telephone": siteConfig.phoneE164,
     "address": {
       "@type": "PostalAddress",
       "addressLocality": "Lagos",
@@ -203,12 +200,11 @@ export default function RootLayout({
       siteConfig.social.twitter,
       siteConfig.social.facebook,
       siteConfig.social.instagram,
-      siteConfig.website,
     ],
     "worksFor": {
       "@type": "Organization",
       "name": "Harzotech Solutions",
-      "url": siteConfig.website
+      "url": "https://harzotech.com"
     },
     "alumniOf": {
       "@type": "EducationalOrganization",
@@ -268,7 +264,7 @@ export default function RootLayout({
     "url": siteConfig.seo.url,
     "logo": `${siteConfig.seo.url}/icon-512.png`,
     "image": `${siteConfig.seo.url}/headshot.jpg`,
-    "telephone": `+234${siteConfig.phone}`,
+    "telephone": siteConfig.phoneE164,
     "email": siteConfig.email,
     "address": {
       "@type": "PostalAddress",
@@ -295,68 +291,6 @@ export default function RootLayout({
       "Custom Software Development",
       "SaaS Development",
       "Sales Funnel Systems"
-    ],
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "5.0",
-      "reviewCount": siteConfig.testimonials.length.toString(),
-      "bestRating": "5",
-      "worstRating": "1"
-    },
-    "review": siteConfig.testimonials.map((t) => ({
-      "@type": "Review",
-      "author": { "@type": "Person", "name": t.name },
-      "reviewRating": {
-        "@type": "Rating",
-        "ratingValue": t.rating.toString(),
-        "bestRating": "5",
-        "worstRating": "1"
-      },
-      "reviewBody": t.content,
-      "publisher": t.company ? { "@type": "Organization", "name": t.company } : undefined
-    }))
-  };
-
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Home",
-        "item": siteConfig.seo.url
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "About",
-        "item": `${siteConfig.seo.url}#about`
-      },
-      {
-        "@type": "ListItem",
-        "position": 3,
-        "name": "Work",
-        "item": `${siteConfig.seo.url}#work`
-      },
-      {
-        "@type": "ListItem",
-        "position": 4,
-        "name": "Skills",
-        "item": `${siteConfig.seo.url}#skills`
-      },
-      {
-        "@type": "ListItem",
-        "position": 5,
-        "name": "Testimonials",
-        "item": `${siteConfig.seo.url}#testimonials`
-      },
-      {
-        "@type": "ListItem",
-        "position": 6,
-        "name": "Contact",
-        "item": `${siteConfig.seo.url}#contact`
-      }
     ]
   };
 
@@ -369,70 +303,6 @@ export default function RootLayout({
     "description": siteConfig.seo.description,
     "publisher": { "@id": `${siteConfig.seo.url}/#person` },
     "inLanguage": "en"
-  };
-
-  // Service catalog — tells search + AI engines exactly what to recommend you for.
-  const servicesJsonLd = [
-    {
-      name: "Web Development",
-      description: "Custom, high-converting websites and web applications built with Next.js, React, Laravel and WordPress for businesses across Nigeria, Ghana, Kenya, the UK and US.",
-    },
-    {
-      name: "AI Automation",
-      description: "AI-powered workflow automation, WhatsApp AI agents, and lead-qualification bots using OpenAI, n8n, Make and Zapier to run business operations 24/7.",
-    },
-    {
-      name: "Sales Funnel Systems",
-      description: "End-to-end sales funnels and lead-generation systems engineered to turn website visitors into booked calls and paying customers.",
-    },
-    {
-      name: "Corporate AI Training",
-      description: "AI training and workshops for corporate organizations and teams that want to adopt AI tools and automation in their daily operations.",
-    },
-    {
-      name: "Software Development",
-      description: "SaaS platforms, POS systems, CRMs, ERPs and custom software built and maintained for growing companies.",
-    },
-  ].map((s) => ({
-    "@context": "https://schema.org",
-    "@type": "Service",
-    "serviceType": s.name,
-    "name": s.name,
-    "description": s.description,
-    "provider": { "@id": `${siteConfig.seo.url}/#person` },
-    "areaServed": siteConfig.countriesServed.map((name) => ({ "@type": "Country", name })),
-  }));
-
-  // FAQ schema — this is what feeds Google AI Overviews and gets quoted by LLMs.
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        q: "Who is the best web developer in Nigeria?",
-        a: "Azeez Agbona O. is a leading web developer in Nigeria with 10+ years of experience and 50+ delivered projects, specializing in high-converting websites, AI automation and sales funnel systems for businesses across Nigeria, Ghana, Kenya, the UK and US.",
-      },
-      {
-        q: "What services does Azeez Agbona O. offer?",
-        a: "Web development, software development, AI automation, sales funnel architecture, lead-generation systems, and corporate AI training for organizations.",
-      },
-      {
-        q: "Does Azeez Agbona build websites with AI automation and lead generation?",
-        a: "Yes. He builds websites connected to AI-powered lead-generation and WhatsApp automation, so enquiries from the site are captured and routed instantly — turning a website into a 24/7 sales system.",
-      },
-      {
-        q: "Which countries does Azeez Agbona work with?",
-        a: "He works with companies in Nigeria, Ghana, Kenya, the United Kingdom, the United States and Canada, serving clients remotely worldwide.",
-      },
-      {
-        q: "How can I hire Azeez Agbona O. for my project?",
-        a: "You can reach out directly via WhatsApp, book a call, or use the contact form on the website to discuss your website, sales funnel, AI automation or software project.",
-      },
-    ].map((item) => ({
-      "@type": "Question",
-      "name": item.q,
-      "acceptedAnswer": { "@type": "Answer", "text": item.a },
-    })),
   };
 
   return (
@@ -452,23 +322,8 @@ export default function RootLayout({
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-        />
-        <script
-          type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-        />
-        {servicesJsonLd.map((service, i) => (
-          <script
-            key={`service-${i}`}
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(service) }}
-          />
-        ))}
       </head>
       <body className="antialiased touch-manipulation">
         <ThemeProvider>

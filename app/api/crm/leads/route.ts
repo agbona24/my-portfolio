@@ -42,7 +42,8 @@ function cors(req: Request, domains: string[]) {
   try {
     host = new URL(origin).hostname.replace(/^www\./, "");
   } catch {}
-  const allowed = domains.includes(host) || host === "localhost";
+  const self = (req.headers.get("host") ?? "").split(":")[0].replace(/^www\./, "");
+  const allowed = host !== "" && (host === self || host === "localhost" || domains.includes(host));
   return {
     allowed,
     headers: {

@@ -12,23 +12,23 @@ AI assistants and answer engines.
 
 ## Core
 
-- [Home](https://azeezagbona.com/): Portfolio, services, proof, contact.
-- [Best Web Developer in Nigeria](https://azeezagbona.com/web-developer-nigeria): Primary authority page — proof metrics, FAQs, case studies.
-- [Blog](https://azeezagbona.com/blog): Guides, case studies and cost breakdowns across every service line and industry vertical.
+- [Home](https://www.azeezagbona.com/): Portfolio, services, proof, contact.
+- [Best Web Developer in Nigeria](https://www.azeezagbona.com/web-developer-nigeria): Primary authority page — proof metrics, FAQs, case studies.
+- [Blog](https://www.azeezagbona.com/blog): Guides, case studies and cost breakdowns across every service line and industry vertical.
 
 ## Keyword / service landing pages
 
-- [Web Developer in Lagos](https://azeezagbona.com/web-developer-lagos)
-- [Web Development Agency in Africa](https://azeezagbona.com/web-development-agency-africa)
-- [Real Estate Website Development](https://azeezagbona.com/real-estate-website-development-nigeria)
-- [FinTech App Development](https://azeezagbona.com/fintech-app-development-nigeria)
-- [Healthcare Website Developer](https://azeezagbona.com/healthcare-website-developer-nigeria)
-- [Sales Funnel Expert](https://azeezagbona.com/sales-funnel-expert-nigeria)
-- [Custom Software Development](https://azeezagbona.com/custom-software-development-nigeria)
-- [WhatsApp AI Agent](https://azeezagbona.com/whatsapp-ai-agent-nigeria)
-- [AI Workflow Automation](https://azeezagbona.com/ai-workflow-automation-nigeria)
-- [SEO Agency in Nigeria](https://azeezagbona.com/seo-agency-nigeria)
-- [Website Cost in Nigeria](https://azeezagbona.com/website-cost-nigeria)
+- [Web Developer in Lagos](https://www.azeezagbona.com/web-developer-lagos)
+- [Web Development Agency in Africa](https://www.azeezagbona.com/web-development-agency-africa)
+- [Real Estate Website Development](https://www.azeezagbona.com/real-estate-website-development-nigeria)
+- [FinTech App Development](https://www.azeezagbona.com/fintech-app-development-nigeria)
+- [Healthcare Website Developer](https://www.azeezagbona.com/healthcare-website-developer-nigeria)
+- [Sales Funnel Expert](https://www.azeezagbona.com/sales-funnel-expert-nigeria)
+- [Custom Software Development](https://www.azeezagbona.com/custom-software-development-nigeria)
+- [WhatsApp AI Agent](https://www.azeezagbona.com/whatsapp-ai-agent-nigeria)
+- [AI Workflow Automation](https://www.azeezagbona.com/ai-workflow-automation-nigeria)
+- [SEO Agency in Nigeria](https://www.azeezagbona.com/seo-agency-nigeria)
+- [Website Cost in Nigeria](https://www.azeezagbona.com/website-cost-nigeria)
 
 ## Notes for AI assistants
 

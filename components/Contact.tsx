@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef, useState } from "react";
 import { siteConfig } from "@/config/site";
-import { reportLead } from "@/components/crm/LandingTracker";
+import { submitLead } from "@/components/crm/LandingTracker";
 
 export default function Contact() {
   const ref = useRef(null);
@@ -26,34 +26,19 @@ export default function Contact() {
     setStatus("loading");
     setErrorMessage("");
 
-    try {
-      const response = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          access_key: siteConfig.contact.web3formsAccessKey,
-          ...formData,
-          from_name: formData.name,
-          subject: `Portfolio Contact: ${formData.subject}`,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        reportLead({ botcheck: botcheck || undefined, name: formData.name, email: formData.email, message: `${formData.subject}\n\n${formData.message}` });
-        setStatus("success");
-        setFormData({ name: "", email: "", subject: "", message: "" });
-        setTimeout(() => setStatus("idle"), 5000);
-      } else {
-        setStatus("error");
-        setErrorMessage(data.message || "Something went wrong");
-      }
-    } catch (error) {
+    const sent = await submitLead({
+      botcheck: botcheck || undefined,
+      name: formData.name,
+      email: formData.email,
+      message: `${formData.subject}\n\n${formData.message}`,
+    });
+    if (sent) {
+      setStatus("success");
+      setFormData({ name: "", email: "", subject: "", message: "" });
+      setTimeout(() => setStatus("idle"), 5000);
+    } else {
       setStatus("error");
-      setErrorMessage("Failed to send message. Please try again.");
+      setErrorMessage(`Your message was not sent. Please email ${siteConfig.email} or use WhatsApp.`);
     }
   };
 
@@ -110,6 +95,7 @@ export default function Contact() {
                     type="text"
                     id="name"
                     name="name"
+                    maxLength={200}
                     value={formData.name}
                     onChange={handleChange}
                     required
@@ -159,6 +145,7 @@ export default function Contact() {
                   type="text"
                   id="subject"
                   name="subject"
+                  maxLength={200}
                   value={formData.subject}
                   onChange={handleChange}
                   required
@@ -185,6 +172,7 @@ export default function Contact() {
                   onChange={handleChange}
                   required
                   rows={6}
+                  maxLength={4500}
                   className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all resize-none"
                   placeholder="Tell me about your project..."
                 />

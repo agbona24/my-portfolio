@@ -14,8 +14,9 @@ export const siteConfig = {
   email: "azeez.agbona.o@gmail.com",
   location: "Lagos, Nigeria",
   phone: "07069716822",
+  phoneE164: "+2347069716822",
   whatsapp: "https://wa.me/2347069716822?text=Hello%20Abdul-Azeez,%20I%20found%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20project%20with%20you.",
-  website: "https://azeezagbona.com",
+  website: "https://www.azeezagbona.com",
 
   // Professional Stats
   stats: {
@@ -144,7 +145,7 @@ export const siteConfig = {
       type: "SaaS",
       gradient: "from-blue-600 to-cyan-600",
       image: "/project/cliqpos.png",
-      liveUrl: "https://cliqpos.co.uk",
+      liveUrl: "https://cliqpos.com",
       githubUrl: "#",
     },
     {
@@ -393,12 +394,20 @@ export const siteConfig = {
     },
   ],
 
+  // Products built and operated
+  products: [
+    { name: "RUNVAX", description: "Client acquisition and prospecting platform.", url: "https://runvax.com" },
+    { name: "RestoVax", description: "Restaurant SaaS solution.", url: "https://restovax.com" },
+    { name: "Dental AI Hub", description: "AI agents for dental clinics.", url: "https://dentalaihub.com" },
+    { name: "CliqPOS", description: "Point of sale for retail stores, salons, malls, jewellery stores and other businesses that sell.", url: "https://cliqpos.com" },
+  ],
+
   // Social Links
   social: {
     github: "https://github.com/agbona24/",
     linkedin: "https://www.linkedin.com/in/azeez-agbona-o/",
     twitter: "https://twitter.com/azeez_agbona1",
-    instagram: "https://www.instagram.com/abdulAbdul-Azeezagbona/",
+    instagram: "https://www.instagram.com/abdulazeezagbona/",
     facebook: "https://web.facebook.com/agbona.azeez/",
     whatsapp: "https://wa.me/2347069716822?text=Hello%20Abdul-Azeez,%20I%20found%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20project%20with%20you.",
     email: "mailto:azeez.agbona.o@gmail.com",
@@ -464,13 +473,6 @@ export const siteConfig = {
     },
   ],
 
-  // Contact Form
-  contact: {
-    // Using Web3Forms (free service)
-    // Sign up at https://web3forms.com to get your access key
-    web3formsAccessKey: "YOUR_WEB3FORMS_ACCESS_KEY",
-  },
-
   // Resume
   resume: {
     // Place your resume PDF in public/resume.pdf
@@ -486,7 +488,7 @@ export const siteConfig = {
     description: "Azeez Agbona O. is a top web developer in Nigeria building revenue-generating websites, AI automation, and sales funnels. 10+ years, 50+ projects across Nigeria, Ghana, Kenya, the UK and US. Hire the developer companies trust for websites that actually convert.",
     // ⬇️ SINGLE SOURCE OF TRUTH for the domain — canonical, OG, schema and
     // sitemap all follow this one line.
-    url: "https://azeezagbona.com",
+    url: "https://www.azeezagbona.com",
     image: "/headshot.jpg",
   },
 };

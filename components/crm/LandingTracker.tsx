@@ -19,15 +19,20 @@ export default function LandingTracker() {
   return null;
 }
 
-/** Fire-and-forget: report an enquiry to the command centre. Never blocks the form. */
-export function reportLead(data: { name?: string; email?: string; message?: string; type?: string; botcheck?: string }) {
+/** Send an enquiry to the command centre. Resolves true only once it has been accepted. */
+export async function submitLead(data: { name?: string; email?: string; message?: string; type?: string; botcheck?: string }) {
+  let touch: { utm?: Record<string, string> } = {};
   try {
-    const touch = JSON.parse(sessionStorage.getItem("crm_touch") ?? "{}");
-    fetch("/api/crm/leads", {
+    touch = JSON.parse(sessionStorage.getItem("crm_touch") ?? "{}");
+  } catch {}
+  try {
+    const res = await fetch("/api/crm/leads", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      keepalive: true,
       body: JSON.stringify({ domain: location.hostname, type: "contact", ...data, ...touch, utm: touch.utm && Object.keys(touch.utm).length ? touch.utm : undefined }),
-    }).catch(() => {});
-  } catch {}
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
 }
