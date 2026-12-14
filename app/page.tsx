@@ -1,27 +1,15 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
-import Products from "@/components/Products";
-import Navbar from "@/components/Navbar";
-import Hero from "@/components/Hero";
-import ClientLogos from "@/components/ClientLogos";
-import About from "@/components/About";
-import Services from "@/components/Services";
-import Stats from "@/components/Stats";
-import Work from "@/components/Work";
-import Process from "@/components/Process";
-import Skills from "@/components/Skills";
-import ServiceQuiz from "@/components/ServiceQuiz";
-import TechStackMatcher from "@/components/TechStackMatcher";
-import Testimonials from "@/components/Testimonials";
-import Quiz from "@/components/Quiz";
-import Booking from "@/components/Booking";
-import Contact from "@/components/Contact";
-import Footer from "@/components/Footer";
-import ScrollProgress from "@/components/ScrollProgress";
-import PageTransition from "@/components/PageTransition";
+import Nav from "@/components/immersive/Nav";
+import Intro from "@/components/immersive/Intro";
+import Work from "@/components/immersive/Work";
+import Impact from "@/components/immersive/Impact";
+import EngineeringWorld from "@/components/immersive/EngineeringWorld";
+import LetsBuild from "@/components/immersive/LetsBuild";
+import SiteFooter from "@/components/immersive/SiteFooter";
 import EasterEgg from "@/components/EasterEgg";
-import CodingElements3D from "@/components/CodingElements3D";
 import AvailabilityBadge from "@/components/AvailabilityBadge";
+import { fontVariables } from "@/components/immersive/fonts";
 
 export const metadata: Metadata = { alternates: { canonical: siteConfig.seo.url } };
 
@@ -95,31 +83,19 @@ export default function Home() {
       {[faqJsonLd, ...servicesJsonLd].map((data, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
       ))}
-      <CodingElements3D />
-      <ScrollProgress />
       <EasterEgg />
       <AvailabilityBadge />
-      <PageTransition>
-        <main className="min-h-screen">
-          <Navbar />
-          <Hero />
-          <ClientLogos />
-          <Products />
-          <About />
-          <Services />
-          <Stats />
+      <div className={`immersive ${fontVariables}`}>
+        <Nav />
+        <main>
+          <Intro />
           <Work />
-          <Process />
-          <Skills />
-          <ServiceQuiz />
-          <TechStackMatcher />
-          <Testimonials />
-          <Quiz />
-          <Booking />
-          <Contact />
-          <Footer />
+          <Impact />
+          <EngineeringWorld />
+          <LetsBuild />
         </main>
-      </PageTransition>
+        <SiteFooter />
+      </div>
     </>
   );
 }

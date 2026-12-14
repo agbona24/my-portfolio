@@ -127,3 +127,74 @@ button, a, input, textarea {
     -webkit-backdrop-filter: blur(10px);
   }
 }
+
+/* ------------------------------------------------------------------
+   Immersive homepage (components/immersive). Always dark, scoped so the
+   blog, landing pages and CRM keep their own look.
+   ------------------------------------------------------------------ */
+.immersive {
+  --ink: #04050c;
+  background: var(--ink);
+  color: #e6e8f2;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+/* The site-wide `transition: all` above fights scroll-driven transforms. */
+.immersive a,
+.immersive button,
+.immersive input,
+.immersive textarea,
+.immersive select {
+  transition-property: color, background-color, border-color, box-shadow, opacity;
+  transition-duration: 0.25s;
+}
+.immersive ::selection { background: rgba(124, 58, 237, 0.45); color: #fff; }
+.immersive :focus-visible { outline: 2px solid #60a5fa; outline-offset: 3px; border-radius: 6px; }
+
+.im-eyebrow {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #8e97c4;
+}
+.im-gradient-text {
+  background: linear-gradient(100deg, #f5f6ff 10%, #a78bfa 45%, #38bdf8 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.im-grid {
+  background-image:
+    linear-gradient(rgba(148, 163, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 255, 0.06) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
+}
+.im-glass {
+  background: linear-gradient(180deg, rgba(22, 28, 58, 0.72), rgba(10, 14, 32, 0.72));
+  border: 1px solid rgba(148, 163, 255, 0.12);
+  backdrop-filter: blur(14px);
+}
+.im-noise::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@keyframes im-marquee { to { transform: translateX(-50%); } }
+.im-marquee { animation: im-marquee 40s linear infinite; }
+@keyframes im-spin { to { transform: rotate(360deg); } }
+.im-spin-slow { animation: im-spin 60s linear infinite; }
+.im-spin-slower { animation: im-spin 110s linear infinite reverse; }
+@keyframes im-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+.im-pulse { animation: im-pulse 3.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .im-marquee, .im-spin-slow, .im-spin-slower, .im-pulse { animation: none; }
+}
+.im-scrollbar-none { scrollbar-width: none; }
+.im-scrollbar-none::-webkit-scrollbar { display: none; }
+html:has(.immersive) { background: #04050c; color-scheme: dark; }

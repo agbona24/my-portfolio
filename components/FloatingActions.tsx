@@ -8,6 +8,16 @@ export default function FloatingActions() {
   const pathname = usePathname();
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [isContactOpen, setIsContactOpen] = useState(false);
+  // On the homepage the contact experience already shows every option, so step aside there.
+  const [contactInView, setContactInView] = useState(false);
+
+  useEffect(() => {
+    const target = document.getElementById("contact");
+    if (!target) return;
+    const io = new IntersectionObserver(([entry]) => setContactInView(entry.isIntersecting), { threshold: 0.15 });
+    io.observe(target);
+    return () => io.disconnect();
+  }, [pathname]);
 
   const phoneNumber = "+2347069716822";
   const whatsappNumber = "2347069716822";
@@ -61,7 +71,7 @@ export default function FloatingActions() {
 
   // Keep the sales landing pages clean — no floating portfolio widgets there.
   const salesPages = ["/online-sales-machine", "/ai-website-agency", "/crm"];
-  if (salesPages.some((p) => pathname?.startsWith(p))) {
+  if (salesPages.some((p) => pathname?.startsWith(p)) || contactInView) {
     return null;
   }
 
