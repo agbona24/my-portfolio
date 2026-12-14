@@ -8,13 +8,13 @@ export default function AvailabilityBadge() {
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 1 }}
-      className="fixed top-24 right-6 z-40 hidden lg:block"
+      className="fixed top-20 right-6 z-40 hidden xl:block"
     >
       <motion.a
         href="#contact"
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
-        className="flex items-center gap-3 px-4 py-3 bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded-full shadow-lg border border-gray-200 dark:border-gray-700 hover:shadow-xl transition-all group"
+        className="flex items-center gap-3 px-4 py-3 bg-[#0a0e20]/80 backdrop-blur-md rounded-full shadow-lg border border-white/10 hover:shadow-xl transition-all group"
       >
         {/* Pulsing Dot */}
         <span className="relative flex h-3 w-3">
@@ -23,7 +23,7 @@ export default function AvailabilityBadge() {
         </span>
 
         {/* Text */}
-        <span className="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-green-600 dark:group-hover:text-green-400 transition-colors">
+        <span className="text-sm font-medium text-slate-300 group-hover:text-green-400 transition-colors">
           Available for Projects
         </span>
 

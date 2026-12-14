@@ -27,9 +27,12 @@
   },
   "homepage": "https://github.com/agbona24/my-portfolio#readme",
   "dependencies": {
+    "@gsap/react": "^2.1.2",
     "@prisma/client": "^6.19.3",
     "bcryptjs": "^3.0.3",
     "framer-motion": "^12.23.25",
+    "geist": "^1.10.0",
+    "gsap": "^3.15.1",
     "jose": "^6.3.0",
     "next": "16.0.10",
     "node-html-parser": "^9.0.12",
