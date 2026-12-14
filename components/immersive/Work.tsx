@@ -3,16 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { siteConfig } from "@/config/site";
 import { gsap, MQ, useGSAP } from "./gsap";
-import {
-  allProjects,
-  featured,
-  hasLiveUrl,
-  optimizedImage,
-  projectCategories,
-  projectTestimonial,
-  type CatalogProject,
-  type ProjectCategory,
-} from "./data";
+import { allProjects, featured, hasLiveUrl, optimizedImage, projectCategories, projectTestimonial, type CatalogProject, type ProjectCategory } from "./data";
 import CaseStudy, { type CaseStudyItem } from "./CaseStudy";
 import { ArrowIcon } from "./Icons";
 
@@ -38,7 +29,12 @@ function ProductsRail() {
                 <div className="relative mb-5 aspect-[16/9] overflow-hidden rounded-xl bg-ink-800">
                   {img ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={img} alt={`${p.name} website`} loading="lazy" className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105" />
+                    <img
+                      src={img}
+                      alt={`${p.name} website`}
+                      loading="lazy"
+                      className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                    />
                   ) : (
                     <div
                       className="grid h-full w-full place-items-center"
@@ -104,7 +100,14 @@ function AllProjects({ onOpen }: { onOpen: (item: CaseStudyItem) => void }) {
         </span>
         <span className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm text-white">
           {open ? "Hide projects" : "Explore all projects"}
-          <svg viewBox="0 0 24 24" className={`h-4 w-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            className={`h-4 w-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            aria-hidden="true"
+          >
             <path d="m6 9 6 6 6-6" />
           </svg>
         </span>
@@ -127,7 +130,7 @@ function AllProjects({ onOpen }: { onOpen: (item: CaseStudyItem) => void }) {
                   >
                     {c}
                     <span className={`ml-1.5 font-mono ${filter === c ? "text-ink-700" : "text-slate-500"}`}>
-                      {c === "All" ? allProjects.length : counts[c] ?? 0}
+                      {c === "All" ? allProjects.length : (counts[c] ?? 0)}
                     </span>
                   </button>
                 ))}
@@ -243,8 +246,11 @@ export default function Work() {
         });
         tl.to(track, { x: () => -distance(), duration: 1 });
         // Hand-off: the final project visual pushes forward into the impact scene.
-        tl.to(last.querySelectorAll(".panel-copy"), { autoAlpha: 0, x: 80, duration: 0.15 }, ">")
-          .to(last.querySelector(".shot-frame"), { scale: 1.18, xPercent: 18, duration: 0.3, ease: "power1.in" }, "<");
+        tl.to(last.querySelectorAll(".panel-copy"), { autoAlpha: 0, x: 80, duration: 0.15 }, ">").to(
+          last.querySelector(".shot-frame"),
+          { scale: 1.18, xPercent: 18, duration: 0.3, ease: "power1.in" },
+          "<",
+        );
 
         // Mask reveal + inner parallax as each screenshot slides in.
         panels.forEach((panel) => {
@@ -262,7 +268,12 @@ export default function Work() {
           gsap.fromTo(
             img,
             { xPercent: -8, scale: 1.18 },
-            { xPercent: 4, scale: 1.04, ease: "none", scrollTrigger: { trigger: panel, containerAnimation: tl, start: "left right", end: "right left", scrub: true } },
+            {
+              xPercent: 4,
+              scale: 1.04,
+              ease: "none",
+              scrollTrigger: { trigger: panel, containerAnimation: tl, start: "left right", end: "right left", scrub: true },
+            },
           );
           gsap.from(panel.querySelectorAll(".panel-copy > *"), {
             opacity: 0,
@@ -294,8 +305,8 @@ export default function Work() {
             Products I run. <span className="im-gradient-text">Systems I&apos;ve shipped.</span>
           </h2>
           <p className="mt-6 text-lg leading-relaxed text-slate-400">
-            Transforming ideas into powerful digital solutions. From SaaS platforms to enterprise systems, each project represents a unique challenge solved with
-            innovation and expertise.
+            Transforming ideas into powerful digital solutions. From SaaS platforms to enterprise systems, each project represents a unique challenge solved
+            with innovation and expertise.
           </p>
         </div>
 
@@ -316,7 +327,10 @@ export default function Work() {
             const img = optimizedImage(f.project.image);
             const quote = projectTestimonial[f.project.title];
             return (
-              <li key={f.name} className="featured-panel mx-auto w-full max-w-7xl lg:motion-safe:mx-0 lg:motion-safe:w-[min(82vw,1240px)] lg:motion-safe:max-w-none">
+              <li
+                key={f.name}
+                className="featured-panel mx-auto w-full max-w-7xl lg:motion-safe:mx-0 lg:motion-safe:w-[min(82vw,1240px)] lg:motion-safe:max-w-none"
+              >
                 <article className="grid items-center gap-8 md:grid-cols-[1.2fr_1fr] lg:grid-cols-[1.45fr_1fr] lg:gap-14">
                   <div className="shot-frame relative">
                     <div className="shot-mask relative aspect-[16/10] overflow-hidden rounded-3xl border border-white/10 bg-ink-800 shadow-[0_40px_120px_-40px_rgba(124,58,237,0.55)]">
@@ -328,7 +342,10 @@ export default function Work() {
                         className="shot-img h-full w-full object-cover object-top"
                       />
                     </div>
-                    <span aria-hidden="true" className="absolute -left-3 -top-8 font-display text-[7rem] font-semibold leading-none tracking-tighter text-white/[0.06] lg:-left-8 lg:-top-16 lg:text-[11rem]">
+                    <span
+                      aria-hidden="true"
+                      className="absolute -left-3 -top-8 font-display text-[7rem] font-semibold leading-none tracking-tighter text-white/[0.06] lg:-left-8 lg:-top-16 lg:text-[11rem]"
+                    >
                       0{i + 1}
                     </span>
                   </div>

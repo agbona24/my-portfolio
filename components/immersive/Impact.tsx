@@ -19,16 +19,27 @@ function Stage({ theme }: { theme: ImpactTheme }) {
           <span aria-hidden="true" className="absolute bottom-4 left-[7px] top-4 w-px bg-gradient-to-b from-iris-soft/0 via-iris-soft/60 to-iris-soft/0" />
           {theme.projects.map((p) => (
             <li key={p.title} className="stage-tile im-glass relative rounded-2xl px-4 py-3">
-              <span aria-hidden="true" className="absolute -left-[22px] top-5 h-3 w-3 rounded-full border-2 border-ink-950 bg-iris-soft shadow-[0_0_14px_rgba(167,139,250,.9)]" />
+              <span
+                aria-hidden="true"
+                className="absolute -left-[22px] top-5 h-3 w-3 rounded-full border-2 border-ink-950 bg-iris-soft shadow-[0_0_14px_rgba(167,139,250,.9)]"
+              />
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 {blogCaseStudy[p.title] ? (
-                  <a href={blogCaseStudy[p.title]} className="font-display text-base font-semibold text-white underline decoration-iris-soft/50 underline-offset-4 hover:decoration-white">
+                  <a
+                    href={blogCaseStudy[p.title]}
+                    className="font-display text-base font-semibold text-white underline decoration-iris-soft/50 underline-offset-4 hover:decoration-white"
+                  >
                     {p.title}
                   </a>
                 ) : (
                   <span className="font-display text-base font-semibold text-white">{p.title}</span>
                 )}
-                <span className="font-mono text-[10px] uppercase tracking-widest text-slate-500">{p.tags.filter((t) => t !== "AI Automation").slice(0, 2).join(" · ")}</span>
+                <span className="font-mono text-[10px] uppercase tracking-widest text-slate-500">
+                  {p.tags
+                    .filter((t) => t !== "AI Automation")
+                    .slice(0, 2)
+                    .join(" · ")}
+                </span>
               </div>
               <p className="mt-1 line-clamp-2 text-sm text-slate-400 lg:motion-safe:line-clamp-1">{p.description}</p>
             </li>
@@ -37,7 +48,13 @@ function Stage({ theme }: { theme: ImpactTheme }) {
         {theme.products && (
           <div className="stage-tile flex flex-wrap gap-3">
             {theme.products.map((p) => (
-              <a key={p.name} href={p.url} target="_blank" rel="noopener noreferrer" className="group flex flex-1 items-center justify-between gap-3 rounded-2xl border border-iris-soft/25 bg-iris/10 px-4 py-3 hover:border-iris-soft/60">
+              <a
+                key={p.name}
+                href={p.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex flex-1 items-center justify-between gap-3 rounded-2xl border border-iris-soft/25 bg-iris/10 px-4 py-3 hover:border-iris-soft/60"
+              >
                 <span>
                   <span className="block text-sm font-semibold text-white">{p.name}</span>
                   <span className="block text-xs text-slate-400">{p.description}</span>
@@ -61,7 +78,12 @@ function Stage({ theme }: { theme: ImpactTheme }) {
               <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-ink-800">
                 {img ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={img} alt="" loading="lazy" className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105" />
+                  <img
+                    src={img}
+                    alt=""
+                    loading="lazy"
+                    className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                  />
                 ) : (
                   <div className="flex h-full items-end bg-[radial-gradient(circle_at_30%_20%,rgba(56,189,248,.35),transparent_60%)] p-3">
                     <span className="font-mono text-[10px] uppercase tracking-widest text-slate-400">{p.tags.join(" · ")}</span>
@@ -174,7 +196,12 @@ export default function Impact() {
 
       <div className="impact-pin im-noise relative overflow-hidden lg:motion-safe:h-[100svh]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={handoffImg} alt="" aria-hidden="true" className="handoff pointer-events-none invisible absolute inset-0 z-20 hidden h-full w-full object-cover object-top lg:motion-safe:block" />
+        <img
+          src={handoffImg}
+          alt=""
+          aria-hidden="true"
+          className="handoff pointer-events-none invisible absolute inset-0 z-20 hidden h-full w-full object-cover object-top lg:motion-safe:block"
+        />
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
           <div className="absolute right-[-10%] top-[10%] h-[60vh] w-[60vh] rounded-full bg-iris/20 blur-[140px]" />
           <div className="absolute bottom-[-10%] left-[20%] h-[50vh] w-[50vh] rounded-full bg-volt/15 blur-[140px]" />
@@ -198,7 +225,11 @@ export default function Impact() {
               <span className="impact-progress absolute left-0 top-1 h-[calc(100%-8px)] w-px origin-top scale-y-0 bg-gradient-to-b from-volt-cyan via-iris-soft to-fuchsia-300" />
               <ul className="flex flex-col gap-3 pl-6">
                 {impactThemes.map((t, i) => (
-                  <li key={t.key} className="impact-word font-display text-[clamp(2rem,3vw,2.75rem)] font-semibold uppercase leading-[1.05] tracking-[-0.03em]" style={{ color: i === 0 ? "#fff" : "rgba(148,163,184,0.18)" }}>
+                  <li
+                    key={t.key}
+                    className="impact-word font-display text-[clamp(2rem,3vw,2.75rem)] font-semibold uppercase leading-[1.05] tracking-[-0.03em]"
+                    style={{ color: i === 0 ? "#fff" : "rgba(148,163,184,0.18)" }}
+                  >
                     {t.word}
                   </li>
                 ))}

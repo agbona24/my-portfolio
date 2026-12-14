@@ -22,7 +22,8 @@ function DisciplineExplorer() {
 
   const onKey = (e: KeyboardEvent) => {
     const n = disciplines.length;
-    const next = e.key === "ArrowDown" || e.key === "ArrowRight" ? (active + 1) % n : e.key === "ArrowUp" || e.key === "ArrowLeft" ? (active - 1 + n) % n : null;
+    const next =
+      e.key === "ArrowDown" || e.key === "ArrowRight" ? (active + 1) % n : e.key === "ArrowUp" || e.key === "ArrowLeft" ? (active - 1 + n) % n : null;
     if (next === null) return;
     e.preventDefault();
     select(next);
@@ -31,7 +32,13 @@ function DisciplineExplorer() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[320px_1fr] lg:gap-10">
-      <div role="tablist" aria-label="Engineering disciplines" aria-orientation="vertical" onKeyDown={onKey} className="im-scrollbar-none -mx-5 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
+      <div
+        role="tablist"
+        aria-label="Engineering disciplines"
+        aria-orientation="vertical"
+        onKeyDown={onKey}
+        className="im-scrollbar-none -mx-5 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0"
+      >
         {disciplines.map((d, i) => (
           <button
             key={d.key}
@@ -240,11 +247,17 @@ export default function EngineeringWorld() {
           <h3 className="im-eyebrow">How I work</h3>
           <div className="relative mt-8">
             <span aria-hidden="true" className="absolute left-0 right-0 top-[11px] hidden h-px bg-white/10 md:block" />
-            <span aria-hidden="true" className="process-line absolute left-0 right-0 top-[11px] hidden h-px origin-left bg-gradient-to-r from-volt-cyan via-iris-soft to-fuchsia-300 md:block" />
+            <span
+              aria-hidden="true"
+              className="process-line absolute left-0 right-0 top-[11px] hidden h-px origin-left bg-gradient-to-r from-volt-cyan via-iris-soft to-fuchsia-300 md:block"
+            />
             <ol className="grid gap-8 md:grid-cols-5 md:gap-6">
               {processSteps.map((s, i) => (
                 <li key={s.title} className="process-step relative pl-8 md:pl-0">
-                  <span aria-hidden="true" className="absolute left-0 top-0 grid h-6 w-6 place-items-center rounded-full border border-white/20 bg-ink-950 md:relative">
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-0 top-0 grid h-6 w-6 place-items-center rounded-full border border-white/20 bg-ink-950 md:relative"
+                  >
                     <span className="h-2 w-2 rounded-full bg-gradient-to-br from-volt-cyan to-iris-soft" />
                   </span>
                   <p className="font-mono text-[11px] text-slate-500 md:mt-5">0{i + 1}</p>
@@ -263,7 +276,14 @@ export default function EngineeringWorld() {
               <span className="block font-display text-lg font-semibold text-white">Background</span>
               <span className="block text-sm text-slate-400">Education, certifications and professional skills</span>
             </span>
-            <svg viewBox="0 0 24 24" className="h-5 w-5 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              className="h-5 w-5 text-slate-400 transition-transform group-open:rotate-180"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              aria-hidden="true"
+            >
               <path d="m6 9 6 6 6-6" />
             </svg>
           </summary>

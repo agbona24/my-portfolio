@@ -4,8 +4,6 @@ import { useEffect, useState } from "react";
 import { siteConfig } from "@/config/site";
 import { experiences } from "./data";
 
-
-
 /** Which of the five experiences is on screen. */
 function useActiveExperience() {
   const [active, setActive] = useState("intro");
@@ -79,10 +77,7 @@ export default function Nav() {
           </ul>
 
           <div className="flex items-center gap-2">
-            <a
-              href="#contact"
-              className="hidden rounded-full bg-white px-5 py-2.5 text-sm font-medium text-ink-950 hover:bg-violet-100 sm:inline-flex"
-            >
+            <a href="#contact" className="hidden rounded-full bg-white px-5 py-2.5 text-sm font-medium text-ink-950 hover:bg-violet-100 sm:inline-flex">
               Let&apos;s build something
             </a>
             <button
@@ -106,11 +101,7 @@ export default function Nav() {
           <ul className="flex flex-col">
             {experiences.map((e) => (
               <li key={e.id}>
-                <a
-                  href={`#${e.id}`}
-                  onClick={() => setOpen(false)}
-                  className="flex items-baseline gap-4 border-b border-white/5 py-4 text-lg text-white"
-                >
+                <a href={`#${e.id}`} onClick={() => setOpen(false)} className="flex items-baseline gap-4 border-b border-white/5 py-4 text-lg text-white">
                   <span className="im-eyebrow">{e.index}</span>
                   {e.label}
                 </a>
@@ -136,7 +127,9 @@ export default function Nav() {
                   <span
                     className={`block h-px transition-all duration-500 ${on ? "w-8 bg-gradient-to-r from-iris-soft to-volt-cyan" : "w-4 bg-slate-600 group-hover:w-6 group-hover:bg-slate-400"}`}
                   />
-                  <span className={`font-mono text-[10px] tracking-[0.2em] transition-colors ${on ? "text-white" : "text-slate-600 group-hover:text-slate-300"}`}>
+                  <span
+                    className={`font-mono text-[10px] tracking-[0.2em] transition-colors ${on ? "text-white" : "text-slate-600 group-hover:text-slate-300"}`}
+                  >
                     {e.index}
                     <span className="ml-2 hidden uppercase group-hover:inline">{e.label}</span>
                   </span>

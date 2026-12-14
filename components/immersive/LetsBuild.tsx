@@ -108,7 +108,10 @@ export default function LetsBuild() {
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <p className="im-eyebrow cta-reveal text-center">05 · Let&apos;s build something</p>
-        <h2 id="contact-title" className="mx-auto mt-6 max-w-5xl text-center font-display text-[clamp(2.6rem,7.5vw,6.5rem)] font-semibold leading-[0.95] tracking-[-0.045em] text-white">
+        <h2
+          id="contact-title"
+          className="mx-auto mt-6 max-w-5xl text-center font-display text-[clamp(2.6rem,7.5vw,6.5rem)] font-semibold leading-[0.95] tracking-[-0.045em] text-white"
+        >
           {statement.split(" ").map((w, i, arr) => (
             <span key={i}>
               <span className="inline-block overflow-hidden pb-[0.08em] align-bottom">
@@ -141,7 +144,10 @@ export default function LetsBuild() {
               </span>
               <ArrowIcon direction="up-right" className="h-4 w-4 text-slate-500 group-hover:text-white" />
             </a>
-            <a href={siteConfig.social.email} className="group flex items-center justify-between gap-4 rounded-3xl border border-white/10 bg-ink-900/70 p-6 hover:border-white/25">
+            <a
+              href={siteConfig.social.email}
+              className="group flex items-center justify-between gap-4 rounded-3xl border border-white/10 bg-ink-900/70 p-6 hover:border-white/25"
+            >
               <span className="flex items-center gap-4">
                 <span className="grid h-11 w-11 place-items-center rounded-2xl bg-volt/15 text-sky-300">
                   <MailIcon className="h-5 w-5" />
@@ -153,7 +159,10 @@ export default function LetsBuild() {
               </span>
               <ArrowIcon className="h-4 w-4 text-slate-500 group-hover:text-white" />
             </a>
-            <a href={`tel:${siteConfig.phoneE164}`} className="group flex items-center justify-between gap-4 rounded-3xl border border-white/10 bg-ink-900/70 p-6 hover:border-white/25">
+            <a
+              href={`tel:${siteConfig.phoneE164}`}
+              className="group flex items-center justify-between gap-4 rounded-3xl border border-white/10 bg-ink-900/70 p-6 hover:border-white/25"
+            >
               <span className="flex items-center gap-4">
                 <span className="grid h-11 w-11 place-items-center rounded-2xl bg-iris/15 text-violet-300">
                   <PhoneIcon className="h-5 w-5" />
@@ -209,7 +218,16 @@ export default function LetsBuild() {
                   </label>
                   <label className="block">
                     <span className="mb-1.5 block text-sm text-slate-300">Email *</span>
-                    <input required type="email" name="email" autoComplete="email" value={form.email} onChange={set("email")} className={field} placeholder="you@company.com" />
+                    <input
+                      required
+                      type="email"
+                      name="email"
+                      autoComplete="email"
+                      value={form.email}
+                      onChange={set("email")}
+                      className={field}
+                      placeholder="you@company.com"
+                    />
                   </label>
                 </div>
 

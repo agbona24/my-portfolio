@@ -26,35 +26,46 @@ const orbitLabels = [
 function Orbit() {
   return (
     <div className="orbit pointer-events-none absolute inset-0" aria-hidden="true">
-      <div className="orbit-rings absolute inset-0 [perspective:1200px]">
-        <div className="absolute inset-0 [transform-style:preserve-3d] [transform:rotateX(64deg)_rotateZ(-12deg)]">
-          {[100, 74, 50].map((size, i) => (
-            <div
-              key={size}
-              className={`absolute left-1/2 top-1/2 rounded-full border ${i === 0 ? "border-white/[0.07]" : i === 1 ? "border-iris-soft/20" : "border-volt-soft/25"} ${i % 2 ? "im-spin-slower" : "im-spin-slow"}`}
-              style={{ width: `${size}%`, height: `${size}%`, marginLeft: `-${size / 2}%`, marginTop: `-${size / 2}%` }}
+      <div className="orbit-in absolute inset-0">
+        <div className="orbit-rings absolute inset-0 [perspective:1200px]">
+          <div className="absolute inset-0 [transform-style:preserve-3d] [transform:rotateX(64deg)_rotateZ(-12deg)]">
+            {[100, 74, 50].map((size, i) => (
+              <div
+                key={size}
+                className={`absolute left-1/2 top-1/2 rounded-full border ${i === 0 ? "border-white/[0.07]" : i === 1 ? "border-iris-soft/20" : "border-volt-soft/25"} ${i % 2 ? "im-spin-slower" : "im-spin-slow"}`}
+                style={{
+                  width: `${size}%`,
+                  height: `${size}%`,
+                  marginLeft: `-${size / 2}%`,
+                  marginTop: `-${size / 2}%`,
+                }}
+              >
+                <span
+                  className={`absolute -top-1 left-1/2 h-2 w-2 rounded-full ${i === 1 ? "bg-iris-soft" : "bg-volt-cyan"} shadow-[0_0_16px_4px_rgba(96,165,250,0.6)]`}
+                />
+                {i !== 1 && <span className="absolute -bottom-1 left-[30%] h-1.5 w-1.5 rounded-full bg-white/70" />}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="orbit-core absolute left-1/2 top-1/2 h-[30%] w-[30%] -translate-x-1/2 -translate-y-1/2 rounded-full">
+          <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_35%_30%,#c4b5fd_0%,#7c3aed_35%,#1e3a8a_70%,transparent_72%)] opacity-90 blur-[1px]" />
+          <div className="im-pulse absolute -inset-[40%] rounded-full bg-[radial-gradient(circle,rgba(124,58,237,0.35),transparent_60%)]" />
+        </div>
+        <div className="orbit-labels absolute inset-0">
+          {orbitLabels.map((l) => (
+            <span
+              key={l.text}
+              className="orbit-label im-glass absolute hidden items-center gap-2 whitespace-nowrap rounded-full px-3 py-1.5 text-xs text-slate-200 sm:inline-flex"
+              style={{ left: l.x, top: l.y }}
             >
-              <span className={`absolute -top-1 left-1/2 h-2 w-2 rounded-full ${i === 1 ? "bg-iris-soft" : "bg-volt-cyan"} shadow-[0_0_16px_4px_rgba(96,165,250,0.6)]`} />
-              {i !== 1 && <span className="absolute -bottom-1 left-[30%] h-1.5 w-1.5 rounded-full bg-white/70" />}
-            </div>
+              <span className={`h-1.5 w-1.5 rounded-full ${l.kind === "Product" ? "bg-volt-cyan" : "bg-iris-soft"}`} />
+              {l.text}
+              <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500">{l.kind}</span>
+            </span>
           ))}
         </div>
       </div>
-      <div className="orbit-core absolute left-1/2 top-1/2 h-[30%] w-[30%] -translate-x-1/2 -translate-y-1/2 rounded-full">
-        <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_35%_30%,#c4b5fd_0%,#7c3aed_35%,#1e3a8a_70%,transparent_72%)] opacity-90 blur-[1px]" />
-        <div className="im-pulse absolute -inset-[40%] rounded-full bg-[radial-gradient(circle,rgba(124,58,237,0.35),transparent_60%)]" />
-      </div>
-      {orbitLabels.map((l) => (
-        <span
-          key={l.text}
-          className="orbit-label im-glass absolute hidden items-center gap-2 whitespace-nowrap rounded-full px-3 py-1.5 text-xs text-slate-200 sm:inline-flex"
-          style={{ left: l.x, top: l.y }}
-        >
-          <span className={`h-1.5 w-1.5 rounded-full ${l.kind === "Product" ? "bg-volt-cyan" : "bg-iris-soft"}`} />
-          {l.text}
-          <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500">{l.kind}</span>
-        </span>
-      ))}
     </div>
   );
 }
@@ -71,9 +82,19 @@ export default function Intro() {
       mm.add(MQ.motion, () => {
         gsap
           .timeline({ defaults: { ease: "expo.out", duration: 1.2 } })
-          .from(q(".orbit"), { opacity: 0, scale: 0.85, duration: 2 }, 0)
+          .from(q(".orbit-in"), { opacity: 0, scale: 0.85, duration: 2 }, 0)
           .from(q(".intro-role"), { opacity: 0, y: 14, stagger: 0.08, duration: 0.9 }, 0.15)
-          .from(q(".name-line"), { yPercent: 115, rotate: 3, letterSpacing: "0.08em", stagger: 0.12, duration: 1.4 }, 0.25)
+          .from(
+            q(".name-line"),
+            {
+              yPercent: 115,
+              rotate: 3,
+              letterSpacing: "0.08em",
+              stagger: 0.12,
+              duration: 1.4,
+            },
+            0.25,
+          )
           .from(q(".intro-fade"), { opacity: 0, y: 24, stagger: 0.1 }, 0.7)
           .from(q(".orbit-label"), { opacity: 0, scale: 0.8, stagger: 0.07, duration: 0.8 }, 0.9);
 
@@ -102,10 +123,16 @@ export default function Intro() {
         gsap.set(layer, { position: "absolute", inset: 0, autoAlpha: 0 });
         const tl = gsap.timeline({
           defaults: { ease: "none" },
-          scrollTrigger: { trigger: q(".intro-stage")[0], start: "top top", end: "+=130%", pin: true, scrub: 0.8 },
+          scrollTrigger: {
+            trigger: q(".intro-stage")[0],
+            start: "top top",
+            end: "+=130%",
+            pin: true,
+            scrub: 0.8,
+          },
         });
         tl.to(q(".hero-copy"), { yPercent: -18, scale: 0.92, autoAlpha: 0, duration: 0.45 }, 0)
-          .to(q(".orbit-label"), { autoAlpha: 0, duration: 0.25 }, 0)
+          .to(q(".orbit-labels"), { autoAlpha: 0, duration: 0.25 }, 0)
           .to(q(".orbit"), { scale: 1.9, xPercent: -32, opacity: 0.32, duration: 1 }, 0)
           .to(q(".intro-grid"), { yPercent: -12, duration: 1 }, 0)
           .to(layer, { autoAlpha: 1, duration: 0.15 }, 0.35)
@@ -119,7 +146,11 @@ export default function Intro() {
           tl.fromTo(
             counter,
             { v: 0 },
-            { v: target, duration: 0.35, onUpdate: () => (el.textContent = `${Math.round(counter.v)}${suffix}`) },
+            {
+              v: target,
+              duration: 0.35,
+              onUpdate: () => (el.textContent = `${Math.round(counter.v)}${suffix}`),
+            },
             0.58,
           );
         });
@@ -133,7 +164,10 @@ export default function Intro() {
           stagger: 0.06,
           duration: 0.8,
           ease: "power3.out",
-          scrollTrigger: { trigger: q(".indicator-layer")[0], start: "top 80%" },
+          scrollTrigger: {
+            trigger: q(".indicator-layer")[0],
+            start: "top 80%",
+          },
         });
       });
 

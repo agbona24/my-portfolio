@@ -57,11 +57,9 @@ export const blogCaseStudy: Record<string, string> = {
 
 export const roles = ["Technology Entrepreneur", "Software Engineer", "AI Systems Architect"];
 
-export const positioning =
-  "I engineer intelligent systems, build digital products and deploy AI that moves businesses forward.";
+export const positioning = "I engineer intelligent systems, build digital products and deploy AI that moves businesses forward.";
 
-export const supporting =
-  "I build intelligent software, deploy AI employees and engineer digital products that solve real business problems.";
+export const supporting = "I build intelligent software, deploy AI employees and engineer digital products that solve real business problems.";
 
 const num = (s: string) => parseInt(s, 10);
 
@@ -239,12 +237,7 @@ export const impactThemes: ImpactTheme[] = [
     description:
       "Full-stack sales funnel ecosystems and data-engineered SEO that compound over time. CRM integration, behavioural email sequences, technical SEO and AEO positioning that put your business in front of the right audience.",
     capabilities: ["Technical SEO", "AI Engine Optimization", "CRM Integration", "Email Automation", "Conversion Optimization"],
-    projects: [
-      byTitle("Exclusive Smile Nigeria"),
-      byTitle("Phoenix Derma Lagos"),
-      byTitle("Majestic Services UK"),
-      byTitle("R3 Consulting Ltd"),
-    ],
+    projects: [byTitle("Exclusive Smile Nigeria"), byTitle("Phoenix Derma Lagos"), byTitle("Majestic Services UK"), byTitle("R3 Consulting Ltd")],
     quotes: [quoteFrom("Exclusive Smile Nigeria")!, quoteFrom("Majestic Services")!],
   },
 ];
@@ -315,10 +308,7 @@ export const background = {
     { title: "Higher National Diploma (HND) in Computer Science", place: "Moshood Abiola Polytechnic, Abeokuta" },
     { title: "Aspiring Entrepreneur Program", place: "Fate Foundation Business School, Lagos, Nigeria" },
   ],
-  certifications: [
-    "HP Certified Sales Specialist",
-    "Letter of Excellence - Lagos State Chamber of Commerce & International Arbitration Centre",
-  ],
+  certifications: ["HP Certified Sales Specialist", "Letter of Excellence - Lagos State Chamber of Commerce & International Arbitration Centre"],
   professional: s.professional,
 };
 
