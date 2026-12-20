@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import Nav from "@/components/immersive/Nav";
+import Cinema from "@/components/immersive/Cinema";
+import { titlesBootScript } from "@/components/immersive/titlesBoot";
 import Intro from "@/components/immersive/Intro";
 import Work from "@/components/immersive/Work";
 import Impact from "@/components/immersive/Impact";
@@ -83,9 +85,11 @@ export default function Home() {
       {[faqJsonLd, ...servicesJsonLd].map((data, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
       ))}
+      <script dangerouslySetInnerHTML={{ __html: titlesBootScript }} />
       <EasterEgg />
       <AvailabilityBadge />
       <div className={`immersive ${fontVariables}`}>
+        <Cinema />
         <Nav />
         <main>
           <Intro />

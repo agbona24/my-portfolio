@@ -306,7 +306,8 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en">
+    // The homepage's title-sequence boot script sets data-titles before hydration.
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />

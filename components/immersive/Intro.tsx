@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { siteConfig } from "@/config/site";
-import { gsap, MQ, useGSAP } from "./gsap";
+import { afterTitles, gsap, MQ, rackFocus, useGSAP } from "./gsap";
 import { clients, indicators, positioning, roles, supporting } from "./data";
 import { ArrowIcon, BrandIcon, type Brand } from "./Icons";
 
@@ -28,7 +28,7 @@ function Orbit() {
     <div className="orbit pointer-events-none absolute inset-0" aria-hidden="true">
       <div className="orbit-in absolute inset-0">
         <div className="orbit-rings absolute inset-0 [perspective:1200px]">
-          <div className="absolute inset-0 [transform-style:preserve-3d] [transform:rotateX(64deg)_rotateZ(-12deg)]">
+          <div className="orbit-plane absolute inset-0 [transform-style:preserve-3d] [transform:rotateX(64deg)_rotateZ(-12deg)]">
             {[100, 74, 50].map((size, i) => (
               <div
                 key={size}
@@ -78,25 +78,30 @@ export default function Intro() {
       const q = gsap.utils.selector(root);
       const mm = gsap.matchMedia();
 
-      // Entrance on load (every device that allows motion).
+      // Entrance: plays as the title-sequence shutter opens (or on load).
       mm.add(MQ.motion, () => {
-        gsap
-          .timeline({ defaults: { ease: "expo.out", duration: 1.2 } })
-          .from(q(".orbit-in"), { opacity: 0, scale: 0.85, duration: 2 }, 0)
-          .from(q(".intro-role"), { opacity: 0, y: 14, stagger: 0.08, duration: 0.9 }, 0.15)
+        const intro = gsap
+          .timeline({ paused: true, defaults: { ease: "expo.out", duration: 1.2 } })
+          .from(q(".orbit-in"), { opacity: 0, scale: 0.6, rotate: -25, duration: 2.4 }, 0)
+          .from(q(".intro-role"), { opacity: 0, y: 14, filter: "blur(8px)", stagger: 0.08, duration: 0.9 }, 0.15)
           .from(
             q(".name-line"),
             {
               yPercent: 115,
-              rotate: 3,
+              rotateX: -70,
+              transformOrigin: "50% 100%",
+              transformPerspective: 800,
+              filter: "blur(12px)",
               letterSpacing: "0.08em",
               stagger: 0.12,
-              duration: 1.4,
+              duration: 1.6,
+              clearProps: "filter",
             },
             0.25,
           )
           .from(q(".intro-fade"), { opacity: 0, y: 24, stagger: 0.1 }, 0.7)
           .from(q(".orbit-label"), { opacity: 0, scale: 0.8, stagger: 0.07, duration: 0.8 }, 0.9);
+        const stop = afterTitles(() => intro.play());
 
         // Mouse parallax on the orbit labels: subtle depth.
         const labels = q(".orbit-label");
@@ -114,7 +119,10 @@ export default function Intro() {
           });
         };
         window.addEventListener("pointermove", onMove);
-        return () => window.removeEventListener("pointermove", onMove);
+        return () => {
+          stop();
+          window.removeEventListener("pointermove", onMove);
+        };
       });
 
       // Desktop: the hero transforms into the credibility indicators in one pinned scene.
@@ -156,19 +164,66 @@ export default function Intro() {
         });
       });
 
-      // Phones and tablets: no pinning, light reveals with one-time counters.
+      // Phones and tablets: a scrubbed 3D camera move instead of a pinned scene.
       mm.add(MQ.compact, () => {
-        gsap.from(q(".indicator"), {
-          opacity: 0,
-          y: 30,
-          stagger: 0.06,
-          duration: 0.8,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: q(".indicator-layer")[0],
-            start: "top 80%",
-          },
+        const stage = q(".intro-stage")[0];
+        const orbit = q(".orbit")[0];
+
+        // The hero copy tips back into depth as you scroll past it.
+        gsap.set(q(".hero-copy"), { transformPerspective: 900, transformOrigin: "50% 0%" });
+        gsap.to(q(".hero-copy"), {
+          rotateX: 32,
+          z: -220,
+          y: -40,
+          opacity: 0.1,
+          ease: "none",
+          scrollTrigger: { trigger: q(".hero-copy")[0], start: "top 12%", end: "bottom top", scrub: 0.6 },
         });
+
+        // The orbit's plane swings from edge-on to face-on while it grows towards the lens.
+        gsap.fromTo(
+          q(".orbit-plane"),
+          { rotateX: 78, rotateZ: -40 },
+          {
+            rotateX: 18,
+            rotateZ: 25,
+            ease: "none",
+            scrollTrigger: { trigger: orbit, start: "top bottom", end: "bottom top", scrub: 0.8 },
+          },
+        );
+        gsap.fromTo(
+          q(".orbit-core"),
+          { scale: 0.7 },
+          { scale: 1.35, ease: "none", scrollTrigger: { trigger: orbit, start: "top bottom", end: "bottom top", scrub: 0.8 } },
+        );
+
+        // Android exposes device tilt without a prompt: let the phone steer the orbit.
+        gsap.set(orbit, { transformPerspective: 900 });
+        const rx = gsap.quickTo(orbit, "rotateX", { duration: 0.8, ease: "power3" });
+        const ry = gsap.quickTo(orbit, "rotateY", { duration: 0.8, ease: "power3" });
+        const onTilt = (e: DeviceOrientationEvent) => {
+          if (e.beta == null || e.gamma == null) return;
+          ry(gsap.utils.clamp(-18, 18, e.gamma * 0.6));
+          rx(gsap.utils.clamp(-14, 14, (e.beta - 45) * -0.4));
+        };
+        window.addEventListener("deviceorientation", onTilt);
+
+        // The positioning statement racks into focus; the figures flip in like a split-flap board.
+        rackFocus(q(".statement-word"), q(".indicator-layer")[0], { stagger: 0.03 });
+        gsap.from(q(".indicator"), {
+          rotateX: -95,
+          transformOrigin: "50% 0%",
+          transformPerspective: 700,
+          opacity: 0,
+          stagger: 0.07,
+          duration: 1.1,
+          ease: "back.out(1.4)",
+          scrollTrigger: { trigger: q("dl")[0], start: "top 85%" },
+        });
+        // A gentle push-in on the whole stage background as it leaves.
+        gsap.to(q(".intro-grid"), { scale: 1.4, ease: "none", scrollTrigger: { trigger: stage, start: "top top", end: "bottom top", scrub: true } });
+
+        return () => window.removeEventListener("deviceorientation", onTilt);
       });
 
       return () => mm.revert();

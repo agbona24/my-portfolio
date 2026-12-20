@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, MQ, useGSAP } from "./gsap";
+import { depthScroll, gsap, MQ, rackFocus, useGSAP } from "./gsap";
 import { blogCaseStudy, featured, hasLiveUrl, impactIntro, impactThemes, optimizedImage, type ImpactTheme } from "./data";
 import { ArrowIcon } from "./Icons";
 
@@ -172,14 +172,12 @@ export default function Impact() {
       });
 
       mm.add(MQ.compact, () => {
+        rackFocus(q(".impact-head > *"), q(".impact-head")[0]);
         q(".impact-theme").forEach((t) => {
-          gsap.from(t.querySelectorAll(".theme-copy > *, .stage-tile"), {
-            opacity: 0,
-            y: 36,
-            stagger: 0.05,
-            duration: 0.8,
-            ease: "power3.out",
-            scrollTrigger: { trigger: t, start: "top 80%" },
+          rackFocus(t.querySelectorAll(".theme-copy > *"), t, { stagger: 0.06 });
+          // Tiles arrive from alternating sides of the frame, out of depth.
+          t.querySelectorAll(".stage-tile").forEach((tile, i) => {
+            depthScroll(tile, { rotateX: 20, rotateY: i % 2 ? -50 : 50, z: -380, exit: false, origin: i % 2 ? "100% 50%" : "0% 50%" });
           });
         });
       });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent } from "react";
-import { gsap, MQ, useGSAP } from "./gsap";
+import { depthScroll, gsap, MQ, rackFocus, useGSAP } from "./gsap";
 import { background, disciplines, processSteps } from "./data";
 import { projectTypes, techRecommendations } from "./techStackData";
 
@@ -178,14 +178,7 @@ export default function EngineeringWorld() {
       });
 
       mm.add(MQ.motion, () => {
-        gsap.from(q(".world-head > *"), {
-          opacity: 0,
-          y: 40,
-          stagger: 0.08,
-          duration: 1,
-          ease: "expo.out",
-          scrollTrigger: { trigger: q(".world-head")[0], start: "top 80%" },
-        });
+        rackFocus(q(".world-head > *"), q(".world-head")[0]);
         gsap.from(q(".process-step"), {
           opacity: 0,
           y: 30,
@@ -193,6 +186,21 @@ export default function EngineeringWorld() {
           duration: 0.8,
           ease: "power3.out",
           scrollTrigger: { trigger: q(".process")[0], start: "top 80%" },
+        });
+      });
+
+      // Touch screens: the explorer panel and each process step come out of depth.
+      mm.add(MQ.compact, () => {
+        depthScroll(q(".world-explorer")[0], { rotateX: 30, z: -240, exit: false });
+        gsap.from(q("[data-panel='0'] .tool-chip"), {
+          z: () => gsap.utils.random(-600, -200),
+          rotateY: () => gsap.utils.random(-60, 60),
+          opacity: 0,
+          transformPerspective: 600,
+          stagger: 0.03,
+          duration: 1,
+          ease: "expo.out",
+          scrollTrigger: { trigger: q(".world-explorer")[0], start: "top 70%" },
         });
       });
 

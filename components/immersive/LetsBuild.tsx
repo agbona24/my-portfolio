@@ -3,7 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { siteConfig } from "@/config/site";
 import { submitLead } from "@/components/crm/LandingTracker";
-import { gsap, MQ, useGSAP } from "./gsap";
+import { depthScroll, gsap, MQ, useGSAP } from "./gsap";
 import { budgetRanges, projectTypes, timelines } from "./data";
 import { ArrowIcon, BrandIcon, MailIcon, PhoneIcon } from "./Icons";
 
@@ -87,11 +87,18 @@ export default function LetsBuild() {
         const tl = gsap.timeline({ scrollTrigger: { trigger: root.current, start: "top 70%" } });
         tl.fromTo(q(".cta-beam"), { scaleX: 0 }, { scaleX: 1, duration: 1.4, ease: "expo.inOut" })
           .from(q(".cta-glow"), { opacity: 0, scale: 0.6, duration: 1.8, ease: "expo.out" }, 0.2)
-          .from(q(".cta-word"), { yPercent: 110, opacity: 0, rotate: 4, stagger: 0.06, duration: 1, ease: "expo.out" }, 0.5)
+          .from(
+            q(".cta-word"),
+            { yPercent: 110, opacity: 0, rotateX: -80, transformOrigin: "50% 100%", transformPerspective: 700, filter: "blur(10px)", stagger: 0.06, duration: 1.2, ease: "expo.out", clearProps: "filter" },
+            0.5,
+          )
           .from(q(".cta-reveal"), { opacity: 0, y: 30, stagger: 0.08, duration: 0.9, ease: "power3.out" }, 0.9);
       });
       mm.add(MQ.desktop, () => {
         gsap.to(q(".cta-glow"), { yPercent: -20, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: true } });
+      });
+      mm.add(MQ.compact, () => {
+        q(".cta-card").forEach((card, i) => depthScroll(card, { rotateX: 24, rotateY: i % 2 ? -18 : 18, z: -200, exit: false }));
       });
       return () => mm.revert();
     },
@@ -131,7 +138,7 @@ export default function LetsBuild() {
               href={siteConfig.whatsapp}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex items-center justify-between gap-4 rounded-3xl border border-white/10 bg-ink-900/70 p-6 hover:border-emerald-400/40"
+              className="cta-card group flex items-center justify-between gap-4 rounded-3xl border border-white/10 bg-ink-900/70 p-6 hover:border-emerald-400/40"
             >
               <span className="flex items-center gap-4">
                 <span className="grid h-11 w-11 place-items-center rounded-2xl bg-emerald-500/15 text-emerald-300">
@@ -146,7 +153,7 @@ export default function LetsBuild() {
             </a>
             <a
               href={siteConfig.social.email}
-              className="group flex items-center justify-between gap-4 rounded-3xl border border-white/10 bg-ink-900/70 p-6 hover:border-white/25"
+              className="cta-card group flex items-center justify-between gap-4 rounded-3xl border border-white/10 bg-ink-900/70 p-6 hover:border-white/25"
             >
               <span className="flex items-center gap-4">
                 <span className="grid h-11 w-11 place-items-center rounded-2xl bg-volt/15 text-sky-300">
@@ -161,7 +168,7 @@ export default function LetsBuild() {
             </a>
             <a
               href={`tel:${siteConfig.phoneE164}`}
-              className="group flex items-center justify-between gap-4 rounded-3xl border border-white/10 bg-ink-900/70 p-6 hover:border-white/25"
+              className="cta-card group flex items-center justify-between gap-4 rounded-3xl border border-white/10 bg-ink-900/70 p-6 hover:border-white/25"
             >
               <span className="flex items-center gap-4">
                 <span className="grid h-11 w-11 place-items-center rounded-2xl bg-iris/15 text-violet-300">

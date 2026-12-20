@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { siteConfig } from "@/config/site";
-import { gsap, MQ, useGSAP } from "./gsap";
+import { depthScroll, gsap, MQ, rackFocus, useGSAP } from "./gsap";
 import { allProjects, featured, hasLiveUrl, optimizedImage, projectCategories, projectTestimonial, type CatalogProject, type ProjectCategory } from "./data";
 import CaseStudy, { type CaseStudyItem } from "./CaseStudy";
 import { ArrowIcon } from "./Icons";
@@ -15,7 +15,7 @@ function ProductsRail() {
       <div className="flex items-end justify-between gap-6">
         <h3 className="im-eyebrow">Products I&apos;ve built and run</h3>
       </div>
-      <ul className="im-scrollbar-none -mx-5 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+      <ul className="products-rail im-scrollbar-none -mx-5 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
         {siteConfig.products.map((p, i) => {
           const img = productImage[p.name];
           return (
@@ -205,14 +205,11 @@ export default function Work() {
       const mm = gsap.matchMedia();
 
       mm.add(MQ.motion, () => {
-        gsap.from(q(".work-head > *"), {
-          opacity: 0,
-          y: 40,
-          stagger: 0.08,
-          duration: 1,
-          ease: "expo.out",
-          scrollTrigger: { trigger: q(".work-head")[0], start: "top 80%" },
-        });
+        rackFocus(q(".work-head > *"), q(".work-head")[0]);
+      });
+
+      // Desktop: vertical scroll drives the featured projects sideways.
+      mm.add(MQ.desktop, () => {
         gsap.from(q(".product-card"), {
           opacity: 0,
           y: 50,
@@ -223,10 +220,6 @@ export default function Work() {
           ease: "expo.out",
           scrollTrigger: { trigger: q("#products")[0], start: "top 85%" },
         });
-      });
-
-      // Desktop: vertical scroll drives the featured projects sideways.
-      mm.add(MQ.desktop, () => {
         const pin = q(".featured-pin")[0];
         const track = q(".featured-track")[0];
         const distance = () => track.scrollWidth - window.innerWidth;
@@ -286,9 +279,52 @@ export default function Work() {
       });
 
       mm.add(MQ.compact, () => {
-        q(".featured-panel").forEach((panel) => {
-          gsap.from(panel, { opacity: 0, y: 50, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: panel, start: "top 85%" } });
+        // Each featured project swings in from depth, its screenshot opening like an iris.
+        q(".featured-panel").forEach((panel, i) => {
+          const frame = panel.querySelector(".shot-frame")!;
+          depthScroll(frame, { rotateX: 0, rotateY: i % 2 ? -42 : 42, z: -320, origin: i % 2 ? "100% 50%" : "0% 50%" });
+          gsap.fromTo(
+            panel.querySelector(".shot-mask"),
+            { clipPath: "inset(18% 22% 18% 22% round 24px)" },
+            {
+              clipPath: "inset(0% 0% 0% 0% round 24px)",
+              ease: "none",
+              scrollTrigger: { trigger: frame, start: "top bottom", end: "top 40%", scrub: 0.6 },
+            },
+          );
+          gsap.fromTo(
+            panel.querySelector(".shot-img"),
+            { yPercent: -10, scale: 1.25 },
+            { yPercent: 6, scale: 1.05, ease: "none", scrollTrigger: { trigger: frame, start: "top bottom", end: "bottom top", scrub: true } },
+          );
+          gsap.from(panel.querySelectorAll(".panel-copy > *"), {
+            opacity: 0,
+            y: 40,
+            rotateX: -40,
+            transformPerspective: 700,
+            transformOrigin: "50% 0%",
+            stagger: 0.06,
+            duration: 0.9,
+            ease: "expo.out",
+            scrollTrigger: { trigger: panel.querySelector(".panel-copy"), start: "top 85%" },
+          });
         });
+
+        // The products rail turns into a 3D cover flow while it is swiped.
+        const rail = q(".products-rail")[0];
+        const cards = q(".product-card");
+        const flow = () => {
+          if (getComputedStyle(rail).display === "grid") return;
+          const mid = rail.getBoundingClientRect().left + rail.clientWidth / 2;
+          cards.forEach((c) => {
+            const r = c.getBoundingClientRect();
+            const d = gsap.utils.clamp(-1, 1, (r.left + r.width / 2 - mid) / rail.clientWidth);
+            gsap.set(c, { rotateY: d * -38, z: -Math.abs(d) * 160, transformPerspective: 900, opacity: 1 - Math.abs(d) * 0.45 });
+          });
+        };
+        rail.addEventListener("scroll", flow, { passive: true });
+        flow();
+        return () => rail.removeEventListener("scroll", flow);
       });
 
       return () => mm.revert();
