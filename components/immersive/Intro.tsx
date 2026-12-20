@@ -125,27 +125,53 @@ export default function Intro() {
         };
       });
 
-      // Desktop: the hero transforms into the credibility indicators in one pinned scene.
+      // Desktop scroll zoom: the camera dives through the orbit core and the
+      // credibility indicators emerge from the light on the other side.
       mm.add(MQ.desktop, () => {
         const layer = q(".indicator-layer")[0];
+        const orbit = q(".orbit")[0];
+        const flash = q(".zoom-flash")[0];
         gsap.set(layer, { position: "absolute", inset: 0, autoAlpha: 0 });
         const tl = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
             trigger: q(".intro-stage")[0],
             start: "top top",
-            end: "+=130%",
+            end: "+=170%",
             pin: true,
             scrub: 0.8,
+            invalidateOnRefresh: true,
           },
         });
-        tl.to(q(".hero-copy"), { yPercent: -18, scale: 0.92, autoAlpha: 0, duration: 0.45 }, 0)
-          .to(q(".orbit-labels"), { autoAlpha: 0, duration: 0.25 }, 0)
-          .to(q(".orbit"), { scale: 1.9, xPercent: -32, opacity: 0.32, duration: 1 }, 0)
-          .to(q(".intro-grid"), { yPercent: -12, duration: 1 }, 0)
-          .to(layer, { autoAlpha: 1, duration: 0.15 }, 0.35)
-          .from(q(".statement-word"), { opacity: 0.08, yPercent: 40, stagger: 0.02, duration: 0.3 }, 0.38)
-          .from(q(".indicator"), { opacity: 0, y: 60, stagger: 0.05, duration: 0.3 }, 0.55);
+        // Everything in front of the lens streams past it.
+        tl.to(q(".hero-copy"), { scale: 1.5, xPercent: -10, filter: "blur(12px)", autoAlpha: 0, transformOrigin: "0% 50%", duration: 0.35, ease: "power2.in" }, 0)
+          .to(q(".orbit-labels"), { scale: 2.2, autoAlpha: 0, duration: 0.3, ease: "power2.in" }, 0)
+          .to(q(".client-strip"), { autoAlpha: 0, y: 40, duration: 0.2 }, 0)
+          .to(q(".intro-grid"), { scale: 3, autoAlpha: 0, duration: 0.6, ease: "power2.in" }, 0)
+          // The orbit drifts to the centre of frame, then the core fills it.
+          .to(
+            orbit,
+            {
+              x: () => {
+                const r = orbit.getBoundingClientRect();
+                return window.innerWidth / 2 - (r.left + r.width / 2);
+              },
+              duration: 0.3,
+              ease: "power1.inOut",
+            },
+            0,
+          )
+          .to(q(".orbit-rings"), { scale: 5, autoAlpha: 0, duration: 0.5, ease: "power2.in" }, 0.15)
+          .to(q(".orbit-core"), { scale: 16, duration: 0.55, ease: "power2.in" }, 0.15)
+          // Through the light...
+          .to(flash, { autoAlpha: 1, duration: 0.12 }, 0.58)
+          .set(orbit, { autoAlpha: 0 }, 0.7)
+          .set(layer, { autoAlpha: 1 }, 0.7)
+          // ...and out into the next scene.
+          .fromTo(layer, { scale: 0.7, filter: "blur(16px)" }, { scale: 1, filter: "blur(0px)", duration: 0.3, ease: "power2.out" }, 0.7)
+          .to(flash, { autoAlpha: 0, duration: 0.25 }, 0.7)
+          .from(q(".statement-word"), { opacity: 0.08, yPercent: 40, stagger: 0.015, duration: 0.25 }, 0.75)
+          .from(q(".indicator"), { opacity: 0, y: 60, stagger: 0.04, duration: 0.25 }, 0.88);
 
         q(".indicator-value").forEach((el) => {
           const target = Number(el.dataset.value);
@@ -156,10 +182,10 @@ export default function Intro() {
             { v: 0 },
             {
               v: target,
-              duration: 0.35,
+              duration: 0.3,
               onUpdate: () => (el.textContent = `${Math.round(counter.v)}${suffix}`),
             },
-            0.58,
+            0.9,
           );
         });
       });
@@ -180,22 +206,20 @@ export default function Intro() {
           scrollTrigger: { trigger: q(".hero-copy")[0], start: "top 12%", end: "bottom top", scrub: 0.6 },
         });
 
-        // The orbit's plane swings from edge-on to face-on while it grows towards the lens.
-        gsap.fromTo(
-          q(".orbit-plane"),
-          { rotateX: 78, rotateZ: -40 },
-          {
-            rotateX: 18,
-            rotateZ: 25,
-            ease: "none",
-            scrollTrigger: { trigger: orbit, start: "top bottom", end: "bottom top", scrub: 0.8 },
-          },
-        );
-        gsap.fromTo(
-          q(".orbit-core"),
-          { scale: 0.7 },
-          { scale: 1.35, ease: "none", scrollTrigger: { trigger: orbit, start: "top bottom", end: "bottom top", scrub: 0.8 } },
-        );
+        // Scroll zoom: the orbit holds mid-screen, swings face-on, then the
+        // camera dives through its core into a flash of light.
+        const zoom = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: { trigger: q(".orbit-box")[0], start: "center center", end: "+=120%", pin: true, scrub: 0.8 },
+        });
+        zoom
+          .fromTo(q(".orbit-plane"), { rotateX: 78, rotateZ: -40 }, { rotateX: 20, rotateZ: 20, duration: 0.4 }, 0)
+          .fromTo(q(".orbit-core"), { scale: 0.7 }, { scale: 1, duration: 0.35 }, 0)
+          .to(q(".orbit-rings"), { scale: 4, autoAlpha: 0, duration: 0.45, ease: "power2.in" }, 0.35)
+          .to(q(".orbit-core"), { scale: 18, duration: 0.5, ease: "power2.in" }, 0.35)
+          .to(q(".zoom-flash"), { autoAlpha: 1, duration: 0.15 }, 0.65)
+          .set(q(".orbit-core"), { autoAlpha: 0 }, 0.8)
+          .to(q(".zoom-flash"), { autoAlpha: 0, duration: 0.2 }, 0.8);
 
         // Android exposes device tilt without a prompt: let the phone steer the orbit.
         gsap.set(orbit, { transformPerspective: 900 });
@@ -300,10 +324,16 @@ export default function Intro() {
             </ul>
           </div>
 
-          <div className="relative mx-auto aspect-square w-full max-w-[280px] sm:max-w-[460px] lg:max-w-none">
+          <div className="orbit-box relative mx-auto aspect-square w-full max-w-[280px] sm:max-w-[460px] lg:max-w-none">
             <Orbit />
           </div>
         </div>
+
+        {/* Scroll zoom: the light the camera passes through between the hero and the indicators. */}
+        <div
+          aria-hidden="true"
+          className="zoom-flash pointer-events-none invisible fixed inset-0 z-[5] bg-[radial-gradient(circle_at_center,#ede9fe_0%,#a78bfa_18%,#7c3aed_38%,#1e1b4b_70%,#04050c_100%)]"
+        />
 
         {/* Credibility indicators. In flow on small screens; on desktop the hero morphs into this layer. */}
         <div className="indicator-layer relative z-10 flex items-center">
